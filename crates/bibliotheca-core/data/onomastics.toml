@@ -1,0 +1,1773 @@
+# Dicionário Onomástico Filosófico Multilíngue (embutido no Bibliotheca)
+# Cada entrada mapeia formas vernáculas, latinas, genitivas, gregas transliteradas e
+# nomes de escola para uma busca exaustiva sem depender de IA.
+
+# ==================== PRÉ-SOCRÁTICOS & PITAGÓRICOS ====================
+[[authors]]
+canonical = "Tales de Mileto"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Tales de Mileto"
+variants = ["Thales", "Thales Milesius", "Thaletis", "Tales"]
+works = ["Fragmenta", "Testimonia"]
+
+[[authors]]
+canonical = "Anaximandro de Mileto"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Anaximandro"
+variants = ["Anaximander", "Anaximandri", "Anaximandre", "Anassimandro"]
+works = ["De Natura", "Fragmenta"]
+
+[[authors]]
+canonical = "Anaxímenes de Mileto"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Anaxímenes"
+variants = ["Anaximenes", "Anaximenis", "Anassimene"]
+works = ["Fragmenta"]
+
+[[authors]]
+canonical = "Heráclito de Éfeso"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Heráclito"
+variants = ["Heraclitus", "Heracliti", "Heraclitus Ephesius", "Héraclite", "Eraclito", "Heraklit", "Heraclitus of Ephesus"]
+works = ["Heracliti Ephesii Reliquiae", "Fragmenta"]
+
+[[authors]]
+canonical = "Parmênides de Eleia"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Parmênides"
+variants = ["Parmenides", "Parmenidis", "Parménide", "Parmenide", "Parmenides Eleates"]
+works = ["Fragmenta", "De Natura"]
+
+[[authors]]
+canonical = "Zenão de Eleia"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Zenão de Eleia"
+variants = ["Zeno Eleates", "Zeno of Elea", "Zenonis", "Zénon d'Élée"]
+works = ["Fragmenta"]
+
+[[authors]]
+canonical = "Empédocles de Agrigento"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Empédocles"
+variants = ["Empedocles", "Empedoclis", "Empedocles Agrigentinus", "Empédocle", "Empedokles"]
+works = ["Fragmenta", "Carmina", "Katharmoi"]
+
+[[authors]]
+canonical = "Anaxágoras de Clazômenas"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Anaxágoras"
+variants = ["Anaxagoras", "Anaxagorae", "Anaxagore", "Anassagora"]
+works = ["Fragmenta"]
+
+[[authors]]
+canonical = "Pitágoras de Samos"
+school = "Pitagorismo"
+folder = "Filosofia Antiga/Pitagóricos/Pitágoras"
+variants = ["Pythagoras", "Pythagorae", "Pythagore", "Pitagora", "Pythagoras Samius"]
+works = ["Aurea Carmina", "Carmina Aurea"]
+
+[[authors]]
+canonical = "Arquitas de Tarento"
+school = "Pitagorismo"
+folder = "Filosofia Antiga/Pitagóricos/Arquitas"
+variants = ["Archytas", "Archytae", "Archytas Tarentinus", "Archita"]
+works = ["Fragmenta", "Mechanica"]
+
+[[authors]]
+canonical = "Filolau de Crotona"
+school = "Pitagorismo"
+folder = "Filosofia Antiga/Pitagóricos/Filolau"
+variants = ["Philolaus", "Philolai", "Philolaos", "Filolao"]
+works = ["Fragmenta"]
+
+[[authors]]
+canonical = "Demócrito de Abdera"
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos/Demócrito"
+variants = ["Democritus", "Democriti", "Démocrite", "Demokrit"]
+works = ["Fragmenta"]
+
+# ==================== PLATÃO, ARISTÓTELES & COMENTADORES ====================
+[[authors]]
+canonical = "Platão"
+school = "Platonismo"
+folder = "Filosofia Antiga/Platão"
+variants = ["Plato", "Platonis", "Platon", "Platone", "Platão"]
+works = ["Opera Omnia", "Timaeus", "Parmenides", "Res Publica", "Phaedrus", "Phaedo", "Symposium", "Leges"]
+
+[[authors]]
+canonical = "Espeusipo"
+school = "Platonismo"
+folder = "Filosofia Antiga/Academia Antiga/Espeusipo"
+variants = ["Speusippus", "Speusippi", "Speusippe", "Speusippo"]
+works = ["De Speusippi Academici Scriptis", "Fragmenta"]
+
+[[authors]]
+canonical = "Xenócrates de Calcedônia"
+school = "Platonismo"
+folder = "Filosofia Antiga/Academia Antiga/Xenócrates"
+variants = ["Xenocrates", "Xenocratis", "Xénocrate", "Senocrate"]
+works = ["Fragmenta"]
+
+[[authors]]
+canonical = "Aristóteles"
+school = "Aristotelismo"
+folder = "Filosofia Antiga/Aristóteles"
+variants = ["Aristoteles", "Aristotelis", "Aristotle", "Aristote", "Aristotele"]
+works = ["Opera Omnia", "Metaphysica", "Physica", "Ethica Nicomachea", "Politica", "De Anima", "Organon", "Analytica"]
+
+[[authors]]
+canonical = "Teofrasto"
+school = "Aristotelismo"
+folder = "Filosofia Antiga/Aristóteles/Comentadores/Teofrasto"
+variants = ["Theophrastus", "Theophrasti", "Théophraste", "Teofrasto"]
+works = ["Metaphysica", "Historia Plantarum", "Characteres"]
+
+[[authors]]
+canonical = "Alexandre de Afrodísias"
+school = "Aristotelismo"
+folder = "Filosofia Antiga/Aristóteles/Comentadores/Alexandre de Afrodísias"
+variants = ["Alexander Aphrodisiensis", "Alexander of Aphrodisias", "Alexandri Aphrodisiensis", "Alexandre d'Aphrodise"]
+works = ["In Aristotelis Metaphysica Commentaria", "De Anima", "De Fato"]
+
+[[authors]]
+canonical = "Temístio"
+school = "Aristotelismo"
+folder = "Filosofia Antiga/Aristóteles/Comentadores/Temístio"
+variants = ["Themistius", "Themistii", "Thémistius", "Temistio"]
+works = ["Paraphrases", "Orationes", "In Aristotelis Physica"]
+
+[[authors]]
+canonical = "Amônio de Hérmias"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Amônio"
+variants = ["Ammonius", "Ammonii", "Ammonius Hermeae", "Ammonios"]
+works = ["In Aristotelis Categorias Commentarius", "In De Interpretatione"]
+
+[[authors]]
+canonical = "João Filopono"
+school = "Aristotelismo"
+folder = "Filosofia Antiga/Aristóteles/Comentadores/João Filopono"
+variants = ["Joannes Philoponus", "John Philoponus", "Philoponus", "Philoponi", "Giovanni Filopono"]
+works = ["In Aristotelis Physicorum Libros", "De Aeternitate Mundi"]
+
+[[authors]]
+canonical = "Cícero"
+school = "Filosofia Romana"
+folder = "Filosofia Antiga/Roma/Cícero"
+variants = ["Cicero", "Ciceronis", "Marcus Tullius Cicero", "Cicéron", "Cicerone"]
+works = ["De Officiis", "Tusculanae Disputationes", "De Natura Deorum", "De Finibus", "De Republica"]
+
+[[authors]]
+canonical = "Sêneca"
+school = "Estoicismo"
+folder = "Filosofia Antiga/Estoicismo/Sêneca"
+variants = ["Seneca", "Senecae", "Lucius Annaeus Seneca", "Sénèque", "Séneca"]
+works = ["Epistulae Morales", "De Beneficiis", "De Ira", "Naturales Quaestiones"]
+
+[[authors]]
+canonical = "Epicteto"
+school = "Estoicismo"
+folder = "Filosofia Antiga/Estoicismo/Epicteto"
+variants = ["Epictetus", "Epicteti", "Épictète", "Epitteto", "Epiktet"]
+works = ["Dissertationes", "Enchiridion"]
+
+[[authors]]
+canonical = "Marco Aurélio"
+school = "Estoicismo"
+folder = "Filosofia Antiga/Estoicismo/Marco Aurélio"
+variants = ["Marcus Aurelius", "Marci Aurelii", "Marcus Antoninus", "Marc-Aurèle"]
+works = ["Meditationes", "Ad Se Ipsum"]
+
+[[authors]]
+canonical = "Posidônio de Apameia"
+school = "Estoicismo"
+folder = "Filosofia Antiga/Estoicismo/Posidônio"
+variants = ["Posidonius", "Posidonii", "Posidonius Apamensis", "Posidonio"]
+works = ["Fragmenta", "Reliquiae"]
+
+[[authors]]
+canonical = "Sexto Empírico"
+school = "Ceticismo"
+folder = "Filosofia Antiga/Ceticismo/Sexto Empírico"
+variants = ["Sextus Empiricus", "Sexti Empirici", "Sextus", "Sesto Empirico"]
+works = ["Pyrrhoniae Hypotyposes", "Adversus Mathematicos"]
+
+[[authors]]
+canonical = "Diógenes Laércio"
+school = "História da Filosofia Antiga"
+folder = "Filosofia Antiga/Fontes/Diógenes Laércio"
+variants = ["Diogenes Laertius", "Diogenis Laertii", "Diogène Laërce", "Diogene Laerzio"]
+works = ["De Vitis Philosophorum", "Vitae Philosophorum"]
+
+# ==================== MÉDIO & NEOPLATONISMO ====================
+[[authors]]
+canonical = "Fílon de Alexandria"
+school = "Platonismo"
+folder = "Filosofia Antiga/Platonismo Médio/Fílon de Alexandria"
+variants = ["Philo Alexandrinus", "Philonis Alexandrini", "Philo Judaeus", "Philon d'Alexandrie", "Filone"]
+works = ["Opera quae supersunt", "De Opificio Mundi", "De Vita Mosis"]
+
+[[authors]]
+canonical = "Plutarco de Queroneia"
+school = "Platonismo"
+folder = "Filosofia Antiga/Platonismo Médio/Plutarco"
+variants = ["Plutarchus", "Plutarchi", "Plutarch", "Plutarque", "Plutarco"]
+works = ["Moralia", "De Iside et Osiride", "Vitae Parallelae"]
+
+[[authors]]
+canonical = "Apuleio de Madaura"
+school = "Platonismo"
+folder = "Filosofia Antiga/Platonismo Médio/Apuleio"
+variants = ["Apuleius", "Apuleii", "Apuleius Madaurensis", "Apulée", "Apuleio"]
+works = ["De Deo Socratis", "De Dogmate Platonis", "Metamorphoses", "Asclepius"]
+
+[[authors]]
+canonical = "Numênio de Apameia"
+school = "Platonismo"
+folder = "Filosofia Antiga/Platonismo Médio/Numênio"
+variants = ["Numenius", "Numenii", "Numenius Apamensis", "Numénios"]
+works = ["Fragmenta"]
+
+[[authors]]
+canonical = "Plotino"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Plotino"
+variants = ["Plotinus", "Plotini", "Plotin", "Plotino"]
+works = ["Enneades", "Enneads", "Opera"]
+
+[[authors]]
+canonical = "Porfírio de Tiro"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Porfírio"
+variants = ["Porphyrius", "Porphyrii", "Porphyry", "Porphyre", "Porfirio"]
+works = ["Isagoge", "Vita Pythagorae", "Sententiae ad Intelligibilia Ducentes", "De Antro Nympharum", "De Abstinentia"]
+
+[[authors]]
+canonical = "Jâmblico de Cálcis"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Jâmblico"
+variants = ["Iamblichus", "Iamblichi", "Jamblichus", "Jamblique", "Giamblico", "Jâmblico"]
+works = ["De Mysteriis", "De Vita Pythagorica", "Protrepticus", "Theologoumena Arithmeticae"]
+
+[[authors]]
+canonical = "Salústio (o Neoplatônico)"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Salústio"
+variants = ["Sallustius", "Sallustii", "Saloustios", "Salluste le Philosophe", "Salustio"]
+works = ["De Diis et Mundo", "On the Gods and the World"]
+
+[[authors]]
+canonical = "Imperador Juliano"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Juliano"
+variants = ["Julianus Imperator", "Iuliani Imperatoris", "Julian the Apostate", "Julien l'Apostat", "Giuliano"]
+works = ["Opera quae supersunt", "Orationes", "Epistulae"]
+
+[[authors]]
+canonical = "Siriano"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Siriano"
+variants = ["Syrianus", "Syriani", "Syrianos", "Siriano"]
+works = ["In Metaphysica Commentaria"]
+
+[[authors]]
+canonical = "Proclo"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Proclo"
+variants = ["Proclus", "Procli", "Proclus Diadochus", "Proklos", "Proclo", "Próclo"]
+works = ["Institutio Theologica", "Theologia Platonica", "In Platonis Timaeum", "In Platonis Parmenidem", "In Primum Euclidis", "In Rem Publicam"]
+
+[[authors]]
+canonical = "Damáscio"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Damáscio"
+variants = ["Damascius", "Damascii", "Damascius Diadochus", "Damaskios", "Damascio"]
+works = ["Dubitationes et Solutiones de Primis Principiis", "In Platonis Parmenidem"]
+
+[[authors]]
+canonical = "Simplício da Cilícia"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Simplício"
+variants = ["Simplicius", "Simplicii", "Simplicius Cilicius", "Simplicios", "Simplicio"]
+works = ["In Aristotelis Categorias", "In Aristotelis De Caelo", "In Aristotelis Physica", "Commentarius in Enchiridion Epicteti"]
+
+[[authors]]
+canonical = "Olimpiodoro de Alexandria"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Olimpiodoro"
+variants = ["Olympiodorus", "Olympiodori", "Olympiodore", "Olimpiodoro"]
+works = ["Scholia in Platonis Phaedonem", "In Platonis Alcibiadem Priorem", "In Platonis Gorgiam"]
+
+[[authors]]
+canonical = "Macróbio"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Macróbio"
+variants = ["Macrobius", "Macrobii", "Ambrosius Theodosius Macrobius", "Macrobe", "Macrobio"]
+works = ["In Somnium Scipionis", "Saturnalia"]
+
+[[authors]]
+canonical = "Marciano Capela"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Marciano Capela"
+variants = ["Martianus Capella", "Martiani Capellae", "Marciano Capela", "Marziano Capella"]
+works = ["De Nuptiis Philologiae et Mercurii"]
+
+[[authors]]
+canonical = "Calcídio"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Calcídio"
+variants = ["Calcidius", "Chalcidius", "Calcidii", "Chalcidii", "Calcidio"]
+works = ["In Platonis Timaeum Commentarius"]
+
+[[authors]]
+canonical = "Boécio"
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo/Boécio"
+variants = ["Boethius", "Boetii", "Anicius Manlius Severinus Boethius", "Boèce", "Boezio", "Boecio"]
+works = ["De Consolatione Philosophiae", "Opera Omnia", "De Trinitate", "De Hebdomadibus"]
+
+# ==================== PATRÍSTICA & BIZANTINOS ====================
+[[authors]]
+canonical = "Justino Mártir"
+school = "Patrística"
+folder = "Patrística/Justino Mártir"
+variants = ["Justinus Martyr", "Iustini", "Justin Martyr", "Saint Justin"]
+works = ["Apologiae", "Dialogus cum Tryphone"]
+
+[[authors]]
+canonical = "Irineu de Lyon"
+school = "Patrística"
+folder = "Patrística/Irineu de Lyon"
+variants = ["Irenaeus", "Irenaei", "Irenaeus Lugdunensis", "Irénée de Lyon", "Ireneu"]
+works = ["Adversus Haereses", "Demonstratio Apostolicae Praedicationis"]
+
+[[authors]]
+canonical = "Clemente de Alexandria"
+school = "Patrística"
+folder = "Patrística/Clemente de Alexandria"
+variants = ["Clemens Alexandrinus", "Clementis Alexandrini", "Clement of Alexandria", "Clément d'Alexandrie"]
+works = ["Opera", "Stromata", "Paedagogus", "Protrepticus"]
+
+[[authors]]
+canonical = "Orígenes de Alexandria"
+school = "Patrística"
+folder = "Patrística/Orígenes"
+variants = ["Origenes", "Origenis", "Origen", "Origène", "Origene"]
+works = ["De Principiis", "Contra Celsum", "Philocalia", "Hexapla"]
+
+[[authors]]
+canonical = "Tertuliano"
+school = "Patrística"
+folder = "Patrística/Tertuliano"
+variants = ["Tertullianus", "Tertulliani", "Tertullian", "Tertullien"]
+works = ["Opera", "Apologeticus", "Adversus Praxean", "De Anima"]
+
+[[authors]]
+canonical = "Atanásio de Alexandria"
+school = "Patrística"
+folder = "Patrística/Atanásio"
+variants = ["Athanasius", "Athanasii", "Athanase", "Atanasio"]
+works = ["De Incarnatione Verbi", "Contra Gentes", "Orationes contra Arianos"]
+
+[[authors]]
+canonical = "Basílio de Cesareia"
+school = "Patrística"
+folder = "Patrística/Basílio"
+variants = ["Basilius Caesariensis", "Basilii", "Basil the Great", "Basile de Césarée"]
+works = ["Hexaemeron", "De Spiritu Sancto", "Opera"]
+
+[[authors]]
+canonical = "Gregório de Nazianzo"
+school = "Patrística"
+folder = "Patrística/Gregório de Nazianzo"
+variants = ["Gregorius Nazianzenus", "Gregorii Nazianzeni", "Gregory of Nazianzus", "Grégoire de Nazianze"]
+works = ["Orationes Theologicae", "Opera"]
+
+[[authors]]
+canonical = "Gregório de Nissa"
+school = "Patrística"
+folder = "Patrística/Gregório de Nissa"
+variants = ["Gregorius Nyssenus", "Gregorii Nysseni", "Gregory of Nyssa", "Grégoire de Nysse", "Gregorio de Nisa"]
+works = ["Opera Omnia", "De Hominis Opificio", "De Vita Moysis", "De Anima et Resurrectione"]
+
+[[authors]]
+canonical = "Nemésio de Emesa"
+school = "Patrística"
+folder = "Patrística/Nemésio de Emesa"
+variants = ["Nemesius", "Nemesii", "Nemesius Emesenus", "Némésius"]
+works = ["De Natura Hominis"]
+
+[[authors]]
+canonical = "Ambrósio de Milão"
+school = "Patrística"
+folder = "Patrística/Ambrósio"
+variants = ["Ambrosius Mediolanensis", "Ambrosii", "Ambrose of Milan", "Ambroise"]
+works = ["Hexaemeron", "De Officiis Ministrorum", "Opera"]
+
+[[authors]]
+canonical = "Agostinho de Hipona"
+school = "Patrística"
+folder = "Patrística/Agostinho de Hipona"
+variants = ["Augustinus", "Augustini", "Aurelius Augustinus", "Sanctus Augustinus", "Augustine", "Santo Agostinho", "Saint Augustin"]
+works = ["Opera Omnia", "De Civitate Dei", "Confessiones", "De Trinitate", "De Libero Arbitrio", "De Vera Religione"]
+
+[[authors]]
+canonical = "Jerônimo"
+school = "Patrística"
+folder = "Patrística/Jerônimo"
+variants = ["Hieronymus", "Hieronymi", "Jerome", "Jérôme", "São Jerônimo"]
+works = ["Opera", "Epistulae", "De Viris Illustribus"]
+
+[[authors]]
+canonical = "João Crisóstomo"
+school = "Patrística"
+folder = "Patrística/João Crisóstomo"
+variants = ["Ioannes Chrysostomus", "Joannis Chrysostomi", "John Chrysostom", "Jean Chrysostome"]
+works = ["Homiliae", "De Sacerdotio", "Opera"]
+
+[[authors]]
+canonical = "Pseudo-Dionísio Areopagita"
+school = "Patrística"
+folder = "Patrística/Pseudo-Dionísio"
+variants = ["Dionysius Areopagita", "Dionysii Areopagitae", "Pseudo-Dionysius", "Denys l'Aréopagite", "Dionisio Areopagita"]
+works = ["Opera Omnia", "De Divinis Nominibus", "De Mystica Theologia", "De Coelesti Hierarchia", "De Ecclesiastica Hierarchia"]
+
+[[authors]]
+canonical = "Máximo, o Confessor"
+school = "Patrística"
+folder = "Patrística/Máximo Confessor"
+variants = ["Maximus Confessor", "Maximi Confessoris", "Maxime le Confesseur", "Massimo il Confessore"]
+works = ["Opera Omnia", "Ambigua", "Mystagogia", "Quaestiones ad Thalassium"]
+
+[[authors]]
+canonical = "João Damasceno"
+school = "Patrística"
+folder = "Patrística/João Damasceno"
+variants = ["Ioannes Damascenus", "Joannis Damasceni", "John of Damascus", "Jean Damascène", "São João Damasceno"]
+works = ["De Fide Orthodoxa", "Fons Cognitionis", "Opera Omnia"]
+
+[[authors]]
+canonical = "João Escoto Erígena"
+school = "Escolástica Medieval"
+folder = "Patrística/João Escoto Erígena"
+variants = ["Eriugena", "Johannes Scotus Eriugena", "Iohannes Scotus", "Joannis Scoti", "Scot Erigène", "Erígena", "Eriúgena"]
+works = ["De Divisione Naturae", "Periphyseon", "De Divina Praedestinatione"]
+
+[[authors]]
+canonical = "Miguel Pselo"
+school = "Bizantinos"
+folder = "Patrística/Bizantinos/Miguel Pselo"
+variants = ["Michael Psellus", "Michaelis Pselli", "Psellus", "Michel Psellos", "Pselo"]
+works = ["De Operatione Daemonum", "Eclogae de Philosophia Chaldaica", "Chronographia", "De Omnifaria Doctrina"]
+
+[[authors]]
+canonical = "Gregório Palamas"
+school = "Bizantinos"
+folder = "Patrística/Bizantinos/Gregório Palamas"
+variants = ["Gregorius Palamas", "Gregorii Palamae", "Gregory Palamas", "Grégoire Palamas", "Palamas"]
+works = ["Opera Omnia", "Triades", "Capita CL"]
+
+[[authors]]
+canonical = "Gemisto Pletão"
+school = "Bizantinos"
+folder = "Patrística/Bizantinos/Gemisto Pletão"
+variants = ["Georgius Gemistus Pletho", "Pletho", "Plethonis", "Pléthon", "Pletão"]
+works = ["De Differentiis", "Legum Reliquiae", "Traité des Lois"]
+
+[[authors]]
+canonical = "Cardeal Bessarião"
+school = "Bizantinos"
+folder = "Renascimento/Bessarião"
+variants = ["Bessarion", "Bessarionis", "Cardinalis Bessarion", "Bessarião"]
+works = ["In Calumniatorem Platonis", "Opera"]
+
+# ==================== ESCOLÁSTICA MEDIEVAL & TOMISMO ====================
+[[authors]]
+canonical = "Anselmo de Cantuária"
+school = "Escolástica Medieval"
+folder = "Escolástica/Anselmo de Cantuária"
+variants = ["Anselmus", "Anselmi", "Anselmus Cantuariensis", "Anselm of Canterbury", "Santo Anselmo"]
+works = ["Proslogion", "Monologion", "Cur Deus Homo", "Opera Omnia"]
+
+[[authors]]
+canonical = "Pedro Abelardo"
+school = "Escolástica Medieval"
+folder = "Escolástica/Pedro Abelardo"
+variants = ["Petrus Abaelardus", "Abaelardi", "Peter Abelard", "Pierre Abélard"]
+works = ["Sic et Non", "Dialectica", "Theologia Christiana"]
+
+[[authors]]
+canonical = "Hugo de São Vítor"
+school = "Escolástica Medieval"
+folder = "Escolástica/Vitorinos/Hugo de São Vítor"
+variants = ["Hugo de Sancto Victore", "Hugonis a Sancto Victore", "Hugh of St. Victor", "Hugues de Saint-Victor"]
+works = ["Didascalicon", "De Sacramentis", "Opera"]
+
+[[authors]]
+canonical = "Ricardo de São Vítor"
+school = "Escolástica Medieval"
+folder = "Escolástica/Vitorinos/Ricardo de São Vítor"
+variants = ["Richardus a Sancto Victore", "Richardi", "Richard of St. Victor", "Richard de Saint-Victor"]
+works = ["De Trinitate", "Benjamin Major", "Benjamin Minor"]
+
+[[authors]]
+canonical = "Pedro Lombardo"
+school = "Escolástica Medieval"
+folder = "Escolástica/Pedro Lombardo"
+variants = ["Petrus Lombardus", "Petri Lombardi", "Peter Lombard", "Pierre Lombard"]
+works = ["Sententiarum Libri Quattuor", "Libri IV Sententiarum"]
+
+[[authors]]
+canonical = "Roberto Grosseteste"
+school = "Escolástica Medieval"
+folder = "Escolástica/Grosseteste"
+variants = ["Robertus Grosseteste", "Robert Grosseteste", "Lincolniensis"]
+works = ["De Luce", "Hexaemeron", "In Posteriora Analyticorum"]
+
+[[authors]]
+canonical = "Alberto Magno"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Alberto Magno"
+variants = ["Albertus Magnus", "Alberti Magni", "Albert the Great", "Albert le Grand", "Santo Alberto"]
+works = ["Opera Omnia", "Summa Theologiae", "Metaphysica", "De Anima"]
+
+[[authors]]
+canonical = "Tomás de Aquino"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Tomás de Aquino"
+variants = ["Thomas Aquinas", "Thomae Aquinatis", "Sanctus Thomas", "D. Thomas Aquinas", "Tomas de Aquino", "São Tomás", "Thomas d'Aquin", "Tommaso d'Aquino"]
+works = ["Opera Omnia", "Summa Theologiae", "Summa Contra Gentiles", "De Veritate", "De Ente et Essentia", "De Potentia", "Super Sententias", "De Malo"]
+
+[[authors]]
+canonical = "Tomás de Vio Caetano"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Caetano"
+variants = ["Caetano", "Cajetanus", "Cajetan", "Thomas de Vio", "Tommaso de Vio", "Cardinalis Cajetanus", "Thomae de Vio", "Cayetán", "Cayetano"]
+works = ["In Summam Theologiae", "De Nominum Analogia", "In De Ente et Essentia", "Opuscula Omnia", "In Posteriora Analyticorum", "De Conceptu Entis"]
+
+[[authors]]
+canonical = "João Capreolo"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Capreolo"
+variants = ["Capreolus", "Capreoli", "Ioannes Capreolus", "Jean Capréolus", "Capreolo", "Princeps Thomistarum"]
+works = ["Defensiones Theologiae Divi Thomae Aquinatis"]
+
+[[authors]]
+canonical = "Francisco Silvestre de Ferrara"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Silvestre de Ferrara"
+variants = ["Ferrariensis", "Franciscus de Sylvestris", "Silvestre de Ferrara", "Sylvestris Ferrariensis"]
+works = ["Commentaria in Summa Contra Gentiles"]
+
+[[authors]]
+canonical = "Francisco de Vitória"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Vitória"
+variants = ["Franciscus de Vitoria", "Francisco de Vitoria", "Victoria", "Vitoriae"]
+works = ["Relectiones Theologicae", "De Indis", "De Jure Belli"]
+
+[[authors]]
+canonical = "Domingo de Soto"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Soto"
+variants = ["Dominicus Soto", "Dominici Soti", "Domingo de Soto", "Soto"]
+works = ["De Justitia et Jure", "De Natura et Gratia", "In Dialecticam Aristotelis"]
+
+[[authors]]
+canonical = "Bartolomé de Medina"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Medina"
+variants = ["Bartholomaeus de Medina", "Bartholomeus Medina", "Bartolomé de Medina", "Medina"]
+works = ["Expositio in Primam Secundae", "Expositio in Tertiam Partem"]
+
+[[authors]]
+canonical = "Domingo Báñez"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Báñez"
+variants = ["Banez", "Bannes", "Dominicus Bannes", "Dominici Bannii", "Domingo Báñez", "Domingo Bañez"]
+works = ["Scholastica Commentaria in Primam Partem", "Decisiones de Jure et Justitia", "Institutiones Minoris Dialecticae"]
+
+[[authors]]
+canonical = "Francisco Zumel"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Zumel"
+variants = ["Zumel", "Franciscus Zumel", "Francisci Zumel", "Francisco Zumel"]
+works = ["Variarum Disputationum", "In Primam Partem", "In Primam Secundae", "Opuscula"]
+
+[[authors]]
+canonical = "João de São Tomás"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/João de São Tomás"
+variants = ["João de São Tomás", "Ioannes a Sancto Thoma", "Joannis a Sancto Thoma", "Poinsot", "Jean Poinsot", "John of St. Thomas", "Juan de Santo Tomás"]
+works = ["Cursus Philosophicus Thomisticus", "Cursus Theologicus", "Ars Logica", "Tractatus de Signis"]
+
+[[authors]]
+canonical = "Salmanticenses"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Salmanticenses"
+variants = ["Salmanticenses", "Collegii Salmanticensis", "Carmelitas de Salamanca", "Cursus Theologicus Salmanticensis"]
+works = ["Cursus Theologicus", "Cursus Theologiae Moralis"]
+
+[[authors]]
+canonical = "Complutenses"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Complutenses"
+variants = ["Complutenses", "Collegii Complutensis", "Discalceatorum Complutensium"]
+works = ["Cursus Artium", "Disputationes in Aristotelis Logicam"]
+
+[[authors]]
+canonical = "João Vicente de Astorga"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Astorga"
+variants = ["Joannes Vicente", "João Vicente", "Ioannes Vincentius"]
+works = ["De Gratia", "Relectio de Habituali Gratia"]
+
+[[authors]]
+canonical = "Diego Álvarez"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Diego Álvarez"
+variants = ["Didacus Alvarez", "Diego Alvarez", "Alvarez"]
+works = ["De Auxiliis Divinae Gratiae", "Disputationes in Primam Secundae"]
+
+[[authors]]
+canonical = "Jean-Baptiste Gonet"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Gonet"
+variants = ["Gonet", "Joannes Baptista Gonet", "Ioannis Baptistae Gonet"]
+works = ["Clypeus Theologiae Thomisticae", "Manuale Thomistarum"]
+
+[[authors]]
+canonical = "Charles-René Billuart"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Billuart"
+variants = ["Billuart", "Carolus Renatus Billuart", "Billuarti"]
+works = ["Summa Sancti Thomae", "Cursus Theologiae"]
+
+[[authors]]
+canonical = "Réginald Garrigou-Lagrange"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Garrigou-Lagrange"
+variants = ["Garrigou-Lagrange", "Garrigou Lagrange", "Reginaldus Garrigou-Lagrange"]
+works = ["De Deo Uno", "De Revelatione", "God His Existence and His Nature", "The Three Ages of the Interior Life"]
+
+[[authors]]
+canonical = "Étienne Gilson"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Gilson"
+variants = ["Gilson", "Etienne Gilson", "Étienne Gilson"]
+works = ["L'Être et l'Essence", "Le Thomisme", "La Philosophie au Moyen Âge"]
+
+[[authors]]
+canonical = "Jacques Maritain"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Maritain"
+variants = ["Maritain", "Jacques Maritain"]
+works = ["Les Degrés du Savoir", "Sept Leçons sur l'Être", "Humanisme Intégral"]
+
+[[authors]]
+canonical = "Joseph Gredt"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Gredt"
+variants = ["Gredt", "Josephus Gredt", "Iosephus Gredt"]
+works = ["Elementa Philosophiae Aristotelico-Thomisticae"]
+
+# ==================== ESCOTISMO & FRANCISCANOS ====================
+[[authors]]
+canonical = "Alexandre de Hales"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Alexandre de Hales"
+variants = ["Alexander Halensis", "Alexandri de Hales", "Alexander of Hales", "Alexandre de Hales"]
+works = ["Summa Theologica", "Glossa in Quattuor Libros Sententiarum"]
+
+[[authors]]
+canonical = "Boaventura de Bagnoregio"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Boaventura"
+variants = ["Bonaventura", "Bonaventurae", "Sanctus Bonaventura", "Bonaventure", "São Boaventura"]
+works = ["Opera Omnia", "Itinerarium Mentis in Deum", "Breviloquium", "Commentaria in Sententias"]
+
+[[authors]]
+canonical = "João Duns Escoto"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Duns Escoto"
+variants = ["Duns Scotus", "Joannes Duns Scotus", "Ioannis Duns Scoti", "Scoti", "Duns Scot", "Duns Escoto", "Doctor Subtilis"]
+works = ["Opera Omnia", "Ordinatio", "Opus Oxoniense", "Reportata Parisiensia", "Quaestiones in Metaphysicam", "De Primo Principio"]
+
+[[authors]]
+canonical = "Francisco de Meyronnes"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Meyronnes"
+variants = ["Franciscus de Mayronis", "Mayronis", "Meyronnes", "Marone"]
+works = ["Conflatus", "Super Sententias", "Quodlibeta"]
+
+[[authors]]
+canonical = "Antônio Andreas"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Antônio Andreas"
+variants = ["Antonius Andreae", "Antonii Andreae", "Antonio Andreas"]
+works = ["Quaestiones super Metaphysicam", "Tria Principia"]
+
+[[authors]]
+canonical = "Francisco Lichetto"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Lichetto"
+variants = ["Lychetus", "Lycheti", "Franciscus Lychetus", "Lichetto"]
+works = ["Commentaria in Opus Oxoniense"]
+
+[[authors]]
+canonical = "Bartolomeo Mastri"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Mastri"
+variants = ["Mastri", "Mastrius", "Bartholomaeus Mastrius", "Bartolomeo Mastri"]
+works = ["Cursus Philosophicus", "Disputationes Theologicae", "Metaphysica"]
+
+[[authors]]
+canonical = "Bonaventura Belluto"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Belluto"
+variants = ["Belluto", "Bellutus", "Bonaventura Bellutus"]
+works = ["Philosophiae ad Mentem Scoti Cursus"]
+
+[[authors]]
+canonical = "João Ponce"
+school = "Escotismo"
+folder = "Escolástica/Escotismo/Ponce"
+variants = ["Poncius", "John Punch", "Ioannes Poncius", "João Ponce"]
+works = ["Integer Philosophiae Cursus", "Theologiae Cursus Integer"]
+
+# ==================== NOMINALISMO / VIA MODERNA ====================
+[[authors]]
+canonical = "Guilherme de Ockham"
+school = "Nominalismo"
+folder = "Escolástica/Nominalismo/Ockham"
+variants = ["Ockham", "Occam", "Guillelmus de Ockham", "Guillelmi de Ockham", "William of Ockham", "Guillaume d'Ockham"]
+works = ["Summa Logicae", "Quodlibeta", "Ordinatio", "Dialogus", "Opera Philosophica"]
+
+[[authors]]
+canonical = "João Buridan"
+school = "Nominalismo"
+folder = "Escolástica/Nominalismo/Buridan"
+variants = ["Buridan", "Buridanus", "Joannes Buridanus", "Jean Buridan"]
+works = ["Summulae de Dialectica", "Quaestiones in Metaphysicam", "Quaestiones in Ethicam"]
+
+[[authors]]
+canonical = "Gregório de Rimini"
+school = "Nominalismo"
+folder = "Escolástica/Nominalismo/Gregório de Rimini"
+variants = ["Gregorius Ariminensis", "Gregory of Rimini", "Gregorio de Rimini"]
+works = ["Lectura super Primum et Secundum Sententiarum"]
+
+[[authors]]
+canonical = "Gabriel Biel"
+school = "Nominalismo"
+folder = "Escolástica/Nominalismo/Gabriel Biel"
+variants = ["Gabriel Biel", "Biel", "Gabrielis Biel"]
+works = ["Collectorium circa Quattuor Libros Sententiarum", "Canonis Missae Expositio"]
+
+# ==================== JESUÍTAS / SEGUNDA ESCOLÁSTICA & LÚLIO ====================
+[[authors]]
+canonical = "Ramon Llull"
+school = "Lulismo"
+folder = "Escolástica/Lulismo/Ramon Llull"
+variants = ["Ramon Llull", "Raimundo Lúlio", "Raymundus Lullus", "Lullus", "Lullii", "Raymond Lulle"]
+works = ["Opera Omnia", "Ars Magna", "Ars Brevis", "Ars Generalis Ultima", "Arbor Scientiae"]
+
+[[authors]]
+canonical = "Pedro da Fonseca"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Pedro da Fonseca"
+variants = ["Petrus Fonseca", "Pedro da Fonseca", "Fonseca", "Fonsecae"]
+works = ["Commentarii in Libros Metaphysicorum", "Institutionum Dialecticarum"]
+
+[[authors]]
+canonical = "Conimbricenses"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Conimbricenses"
+variants = ["Conimbricenses", "Collegii Conimbricensis", "Curso Conimbricense", "Coimbra"]
+works = ["In Octo Libros Physicorum", "In Libros De Anima", "In Universam Dialecticam"]
+
+[[authors]]
+canonical = "Francisco de Toledo"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Toledo"
+variants = ["Franciscus Toletus", "Toletus", "Toleti", "Francisco de Toledo"]
+works = ["Commentaria in Universam Aristotelis Logicam", "In Libros Physicorum", "In Tres Libros De Anima"]
+
+[[authors]]
+canonical = "Luís de Molina"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Molina"
+variants = ["Ludovicus Molina", "Luis de Molina", "Molinae", "Molina"]
+works = ["Concordia Liberi Arbitrii", "De Justitia et Jure", "Commentaria in Primam Partem"]
+
+[[authors]]
+canonical = "Francisco Suárez"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Suárez"
+variants = ["Suarez", "Suárez", "Franciscus Suarez", "Francisci Suarezii", "Francisco Suarez"]
+works = ["Opera Omnia", "Disputationes Metaphysicae", "De Legibus", "De Anima", "Defensio Fidei", "De Gratia"]
+
+[[authors]]
+canonical = "Gabriel Vázquez"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Vázquez"
+variants = ["Gabriel Vazquez", "Vázquez", "Vasquez", "Gabrielis Vazquez"]
+works = ["Commentaria ac Disputationes in Primam Partem", "In Primam Secundae"]
+
+[[authors]]
+canonical = "Antonio Rubio"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Antonio Rubio"
+variants = ["Antonius Rubius", "Antonio Rubio", "Rubius", "Ruvio"]
+works = ["Logica Mexicana", "Commentarii in Physicorum", "In Libros De Anima"]
+
+[[authors]]
+canonical = "Rodrigo de Arriaga"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Arriaga"
+variants = ["Rodericus de Arriaga", "Rodrigo de Arriaga", "Arriaga"]
+works = ["Cursus Philosophicus", "Disputationes Theologicae"]
+
+[[authors]]
+canonical = "Juan Caramuel Lobkowitz"
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica/Caramuel"
+variants = ["Caramuel", "Ioannes Caramuel", "Caramuel y Lobkowitz"]
+works = ["Theologia Moralis", "Mathesis Biceps", "Rationalis et Realis Philosophia"]
+
+# ==================== FALSAFA & FILOSOFIA JUDAICA ====================
+[[authors]]
+canonical = "Al-Kindi"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Al-Kindi"
+variants = ["Al-Kindi", "Alkindus", "Alkindi", "Yaqub ibn Ishaq al-Kindi"]
+works = ["Die philosophischen Abhandlungen", "De Intellectu", "De Radiis"]
+
+[[authors]]
+canonical = "Al-Farabi"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Al-Farabi"
+variants = ["Al-Farabi", "Alfarabius", "Alfarabi", "Abu Nasr al-Farabi"]
+works = ["De Ortu Scientiarum", "On the Perfect State", "Opera"]
+
+[[authors]]
+canonical = "Avicena (Ibn Sina)"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Avicena"
+variants = ["Avicenna", "Avicennae", "Ibn Sina", "Avicena", "Avicenne"]
+works = ["Opera", "Metaphysica", "De Anima", "Canon Medicinae", "Kitab al-Shifa"]
+
+[[authors]]
+canonical = "Al-Ghazali"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Al-Ghazali"
+variants = ["Al-Ghazali", "Algazel", "Algazelis", "Ghazzali"]
+works = ["Logica et Philosophia", "Tahafut al-Falasifa", "Ihya Ulum al-Din"]
+
+[[authors]]
+canonical = "Averróis (Ibn Rushd)"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Averróis"
+variants = ["Averroes", "Averrois", "Ibn Rushd", "Averroès", "Averróis"]
+works = ["Opera Omnia", "Commentarium Magnum in De Anima", "In Metaphysicam", "Destructio Destructionum"]
+
+[[authors]]
+canonical = "Suhrawardi"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Suhrawardi"
+variants = ["Suhrawardi", "Sohravardi", "Shihab al-Din Suhrawardi"]
+works = ["Hikmat al-Ishraq", "The Philosophy of Illumination"]
+
+[[authors]]
+canonical = "Ibn Arabi"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Ibn Arabi"
+variants = ["Ibn Arabi", "Ibn al-Arabi", "Ibn 'Arabi", "Mohyiddin Ibn Arabi"]
+works = ["Fusus al-Hikam", "Futuhat al-Makkiyya"]
+
+[[authors]]
+canonical = "Mulla Sadra"
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa/Mulla Sadra"
+variants = ["Mulla Sadra", "Sadr al-Din Shirazi", "Moller Sadra", "Sadra"]
+works = ["Kitab al-Masha'ir", "Asfar", "Metaphysical Penetrations"]
+
+[[authors]]
+canonical = "Maimônides"
+school = "Filosofia Judaica"
+folder = "Filosofia Medieval/Filosofia Judaica/Maimônides"
+variants = ["Maimonides", "Moses Maimonides", "Maimonidis", "Rambam", "Moïse Maïmonide", "Maimônides"]
+works = ["Doctor Perplexorum", "Le Guide des Égarés", "The Guide for the Perplexed", "Moreh Nevukhim"]
+
+[[authors]]
+canonical = "Isaac Luria"
+school = "Cabala"
+folder = "Filosofia Medieval/Cabala/Isaac Luria"
+variants = ["Isaac Luria", "Luria", "Knorr von Rosenroth", "Kabbala Denudata", "Ari"]
+works = ["Kabbala Denudata", "Etz Chaim"]
+
+[[authors]]
+canonical = "Moisés de Leão"
+school = "Cabala"
+folder = "Filosofia Medieval/Cabala/Moisés de Leão"
+variants = ["Moses de Leon", "Moisés de Leão", "Zohar", "Sefer ha-Zohar"]
+works = ["Sefer ha-Zohar", "Zohar"]
+
+[[authors]]
+canonical = "Moisés Cordovero"
+school = "Cabala"
+folder = "Filosofia Medieval/Cabala/Moisés Cordovero"
+variants = ["Moses Cordovero", "Moisés Cordovero", "Ramak", "Adolphe Franck"]
+works = ["Pardes Rimonim", "Or Neerav", "La Kabbale"]
+
+# ==================== RENASCIMENTO & HUMANISMO ====================
+[[authors]]
+canonical = "Nicolau de Cusa"
+school = "Renascimento"
+folder = "Renascimento/Nicolau de Cusa"
+variants = ["Nicolaus Cusanus", "Cusanus", "Cusani", "Nicholas of Cusa", "Nicolas de Cues", "Nicolau de Cusa"]
+works = ["Opera Omnia", "De Docta Ignorantia", "Apologia Doctae Ignorantiae", "De Visione Dei", "De Coniecturis"]
+
+[[authors]]
+canonical = "Marsilio Ficino"
+school = "Renascimento"
+folder = "Renascimento/Marsilio Ficino"
+variants = ["Marsilio Ficino", "Marsilius Ficinus", "Marsilii Ficini", "Ficino", "Ficinus", "Ficin"]
+works = ["Opera Omnia", "Theologia Platonica", "De Religione Christiana", "De Vita Libri Tres", "Commentarium in Convivium"]
+
+[[authors]]
+canonical = "Giovanni Pico della Mirandola"
+school = "Renascimento"
+folder = "Renascimento/Pico della Mirandola"
+variants = ["Pico della Mirandola", "Ioannes Picus Mirandulanus", "Pici Mirandulani", "Pico", "Mirandola"]
+works = ["Opera Omnia", "Oratio de Hominis Dignitate", "Heptaplus", "De Ente et Uno", "Conclusiones"]
+
+[[authors]]
+canonical = "Cristoforo Landino"
+school = "Renascimento"
+folder = "Renascimento/Cristoforo Landino"
+variants = ["Cristoforo Landino", "Christophorus Landinus", "Landino"]
+works = ["Disputationes Camaldulenses"]
+
+[[authors]]
+canonical = "Johannes Reuchlin"
+school = "Renascimento"
+folder = "Renascimento/Johannes Reuchlin"
+variants = ["Reuchlin", "Ioannes Reuchlin", "Capnion", "Johann Reuchlin"]
+works = ["De Verbo Mirifico", "De Arte Cabalistica"]
+
+[[authors]]
+canonical = "Francesco Zorzi"
+school = "Renascimento"
+folder = "Renascimento/Francesco Zorzi"
+variants = ["Francesco Zorzi", "Franciscus Georgius", "Francesco Giorgi", "Zorzi"]
+works = ["De Harmonia Mundi Totius", "In Scripturam Sacram Problemata"]
+
+[[authors]]
+canonical = "Francesco Patrizi"
+school = "Renascimento"
+folder = "Renascimento/Francesco Patrizi"
+variants = ["Franciscus Patricius", "Francesco Patrizi", "Patrizi", "Patricius"]
+works = ["Nova de Universis Philosophia", "Discussiones Peripateticae"]
+
+[[authors]]
+canonical = "Cornelius Agrippa"
+school = "Renascimento"
+folder = "Renascimento/Cornelius Agrippa"
+variants = ["Agrippa", "Henricus Cornelius Agrippa", "Cornelius Agrippa ab Nettesheim", "Agrippae"]
+works = ["De Occulta Philosophia", "De Incertitudine et Vanitate Scientiarum"]
+
+[[authors]]
+canonical = "Paracelso"
+school = "Renascimento"
+folder = "Renascimento/Paracelso"
+variants = ["Paracelsus", "Paracelsi", "Theophrastus Bombast von Hohenheim", "Paracelso", "Paracelse"]
+works = ["Opera Omnia", "Philosophia Sagax", "Archidoxis"]
+
+[[authors]]
+canonical = "Giordano Bruno"
+school = "Renascimento"
+folder = "Renascimento/Giordano Bruno"
+variants = ["Giordano Bruno", "Iordanus Brunus", "Iordani Bruni", "Bruno"]
+works = ["Opera Latine Conscripta", "Gli Eroici Furori", "De la Causa", "De l'Infinito", "Spaccio della Bestia Trionfante"]
+
+[[authors]]
+canonical = "Tommaso Campanella"
+school = "Renascimento"
+folder = "Renascimento/Tommaso Campanella"
+variants = ["Campanella", "Thomas Campanella", "Thomae Campanellae", "Tommaso Campanella"]
+works = ["Civitas Solis", "De Sensu Rerum et Magia", "Metaphysica", "Atheismus Triumphatus"]
+
+[[authors]]
+canonical = "Robert Fludd"
+school = "Renascimento"
+folder = "Renascimento/Robert Fludd"
+variants = ["Robert Fludd", "Robertus de Fluctibus", "Fludd"]
+works = ["Utriusque Cosmi Historia", "Philosophia Moysaica"]
+
+[[authors]]
+canonical = "Michael Maier"
+school = "Renascimento"
+folder = "Renascimento/Michael Maier"
+variants = ["Michael Maier", "Michaelis Maieri", "Maier"]
+works = ["Arcana Arcanissima", "Atalanta Fugiens"]
+
+[[authors]]
+canonical = "Heinrich Khunrath"
+school = "Renascimento"
+folder = "Renascimento/Heinrich Khunrath"
+variants = ["Heinrich Khunrath", "Henricus Khunrath", "Khunrath"]
+works = ["Amphitheatrum Sapientiae Aeternae"]
+
+[[authors]]
+canonical = "Athanasius Kircher"
+school = "Renascimento"
+folder = "Renascimento/Athanasius Kircher"
+variants = ["Kircher", "Athanasius Kircher", "Athanasii Kircheri"]
+works = ["Ars Magna Sciendi", "Oedipus Aegyptiacus", "Mundus Subterraneus", "Musurgia Universalis"]
+
+# ==================== MÍSTICA RENANA & TEOSOFIA CRISTÃ ====================
+[[authors]]
+canonical = "Mestre Eckhart"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Mestre Eckhart"
+variants = ["Meister Eckhart", "Eckhart", "Eckhardus", "Maître Eckhart", "Mestre Eckhart"]
+works = ["Deutsche Mystiker", "Predigten", "Opera Latina"]
+
+[[authors]]
+canonical = "Johannes Tauler"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Johannes Tauler"
+variants = ["Tauler", "Johann Tauler", "Ioannes Taulerus", "Jean Tauler"]
+works = ["Predigten", "Opera"]
+
+[[authors]]
+canonical = "Henrique Suso"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Henrique Suso"
+variants = ["Heinrich Seuse", "Suso", "Henricus Suso", "Henri Suso"]
+works = ["Deutsche Schriften", "Horologium Sapientiae"]
+
+[[authors]]
+canonical = "Jan van Ruusbroec"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Jan van Ruusbroec"
+variants = ["Ruusbroec", "Ruysbroeck", "Ioannes Rusbrochius", "Jan van Ruysbroeck"]
+works = ["Opera Omnia", "De Ornatu Spiritualium Nuptiarum"]
+
+[[authors]]
+canonical = "Valentin Weigel"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Valentin Weigel"
+variants = ["Valentin Weigel", "Weigel", "Weigelius"]
+works = ["Leben und Schriften", "Studium Universale"]
+
+[[authors]]
+canonical = "Jakob Böhme"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Jakob Böhme"
+variants = ["Jakob Böhme", "Jacob Boehme", "Boehme", "Bohme", "Böhme", "Philosophus Teutonicus"]
+works = ["Sämmtliche Werke", "Aurora", "Mysterium Magnum", "De Signatura Rerum", "De Triplici Vita Hominis"]
+
+[[authors]]
+canonical = "Angelus Silesius"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Angelus Silesius"
+variants = ["Angelus Silesius", "Johannes Scheffler", "Silesius"]
+works = ["Cherubinischer Wandersmann"]
+
+[[authors]]
+canonical = "Johann Georg Gichtel"
+school = "Mística Renana"
+folder = "Mística e Espiritualidade/Johann Georg Gichtel"
+variants = ["Gichtel", "Johann Georg Gichtel"]
+works = ["Theosophia Practica"]
+
+# ==================== MODERNOS & CONTRA-ILUMINISMO ====================
+[[authors]]
+canonical = "René Descartes"
+school = "Filosofia Moderna"
+folder = "Modernos/Descartes"
+variants = ["Descartes", "Renatus Cartesius", "Cartesii", "René Descartes"]
+works = ["Meditationes de Prima Philosophia", "Discours de la Méthode", "Principia Philosophiae", "Oeuvres"]
+
+[[authors]]
+canonical = "Blaise Pascal"
+school = "Filosofia Moderna"
+folder = "Modernos/Pascal"
+variants = ["Pascal", "Blaise Pascal", "Blasius Pascalis"]
+works = ["Pensées", "Les Provinciales", "Oeuvres"]
+
+[[authors]]
+canonical = "Nicolas Malebranche"
+school = "Filosofia Moderna"
+folder = "Modernos/Malebranche"
+variants = ["Malebranche", "Nicolas Malebranche", "Nicolaus Malebranchius"]
+works = ["De la Recherche de la Vérité", "Entretiens sur la Métaphysique"]
+
+[[authors]]
+canonical = "Baruch Espinosa"
+school = "Filosofia Moderna"
+folder = "Modernos/Espinosa"
+variants = ["Spinoza", "Baruch Spinoza", "Benedictus de Spinoza", "Benedicti de Spinoza", "Espinosa"]
+works = ["Opera Philosophica Omnia", "Ethica", "Tractatus Theologico-Politicus", "Tractatus Politicus"]
+
+[[authors]]
+canonical = "Gottfried Wilhelm Leibniz"
+school = "Filosofia Moderna"
+folder = "Modernos/Leibniz"
+variants = ["Leibniz", "Leibnitius", "Leibnitii", "Gottfried Wilhelm Leibniz"]
+works = ["Opera Philosophica", "Essais de Théodicée", "Monadologie", "Discours de Métaphysique", "Nouveaux Essais"]
+
+[[authors]]
+canonical = "Christian Wolff"
+school = "Filosofia Moderna"
+folder = "Modernos/Wolff"
+variants = ["Christian Wolff", "Christianus Wolfius", "Wolff", "Wolfii"]
+works = ["Philosophia Prima sive Ontologia", "Theologia Naturalis", "Psychologia Rationalis", "Cosmologia Generalis"]
+
+[[authors]]
+canonical = "George Berkeley"
+school = "Filosofia Moderna"
+folder = "Modernos/Berkeley"
+variants = ["Berkeley", "George Berkeley", "Berkeleii"]
+works = ["Principles of Human Knowledge", "Three Dialogues", "Siris", "Works"]
+
+[[authors]]
+canonical = "David Hume"
+school = "Filosofia Moderna"
+folder = "Modernos/Hume"
+variants = ["Hume", "David Hume"]
+works = ["A Treatise of Human Nature", "Enquiry Concerning Human Understanding", "Dialogues Concerning Natural Religion"]
+
+[[authors]]
+canonical = "Giambattista Vico"
+school = "Contra-Iluminismo"
+folder = "Modernos/Vico"
+variants = ["Vico", "Giambattista Vico", "Joannes Baptista Vicus", "Gianbattista Vico"]
+works = ["Principi di Scienza Nuova", "De Antiquissima Italorum Sapientia"]
+
+[[authors]]
+canonical = "Louis-Claude de Saint-Martin"
+school = "Contra-Iluminismo"
+folder = "Modernos/Saint-Martin"
+variants = ["Saint-Martin", "Louis-Claude de Saint-Martin", "Philosophe Inconnu"]
+works = ["Des Erreurs et de la Vérité", "L'Homme de Désir", "Tableau Naturel"]
+
+[[authors]]
+canonical = "Joseph de Maistre"
+school = "Contra-Iluminismo"
+folder = "Modernos/Joseph de Maistre"
+variants = ["Joseph de Maistre", "de Maistre", "Maistre"]
+works = ["Du Pape", "Les Soirées de Saint-Pétersbourg", "Considérations sur la France"]
+
+[[authors]]
+canonical = "Edmund Burke"
+school = "Contra-Iluminismo"
+folder = "Modernos/Burke"
+variants = ["Edmund Burke", "Burke"]
+works = ["Reflections on the Revolution in France", "Sublime and Beautiful"]
+
+[[authors]]
+canonical = "Immanuel Kant"
+school = "Idealismo Alemão"
+folder = "Modernos/Kant"
+variants = ["Kant", "Immanuel Kant", "Immanuelis Kantii", "Emmanuel Kant"]
+works = ["Kritik der reinen Vernunft", "Kritik der praktischen Vernunft", "Kritik der Urteilskraft", "Gesammelte Schriften"]
+
+[[authors]]
+canonical = "Johann Gottlieb Fichte"
+school = "Idealismo Alemão"
+folder = "Modernos/Fichte"
+variants = ["Fichte", "Johann Gottlieb Fichte", "I. G. Fichte"]
+works = ["Sämmtliche Werke", "Wissenschaftslehre", "Reden an die deutsche Nation", "Bestimmung des Menschen"]
+
+[[authors]]
+canonical = "Friedrich Wilhelm Joseph Schelling"
+school = "Idealismo Alemão"
+folder = "Modernos/Schelling"
+variants = ["Schelling", "Friedrich Schelling", "F. W. J. Schelling"]
+works = ["Sämmtliche Werke", "Philosophie der Mythologie", "Philosophie der Offenbarung", "Weltalter", "Weltseele"]
+
+[[authors]]
+canonical = "Georg Wilhelm Friedrich Hegel"
+school = "Idealismo Alemão"
+folder = "Modernos/Hegel"
+variants = ["Hegel", "Georg Wilhelm Friedrich Hegel", "G. W. F. Hegel"]
+works = ["Phänomenologie des Geistes", "Wissenschaft der Logik", "Vorlesungen über die Philosophie der Geschichte", "Vorlesungen über die Philosophie der Religion", "Enzyklopädie"]
+
+[[authors]]
+canonical = "Franz von Baader"
+school = "Idealismo Alemão"
+folder = "Modernos/Franz von Baader"
+variants = ["Franz von Baader", "Baader", "Franz Xaver von Baader"]
+works = ["Sämmtliche Werke", "Societätsphilosophie", "Fermenta Cognitionis"]
+
+[[authors]]
+canonical = "Novalis"
+school = "Idealismo Alemão"
+folder = "Modernos/Novalis"
+variants = ["Novalis", "Friedrich von Hardenberg", "Hardenberg"]
+works = ["Schriften", "Heinrich von Ofterdingen", "Die Christenheit oder Europa"]
+
+[[authors]]
+canonical = "Friedrich Hölderlin"
+school = "Idealismo Alemão"
+folder = "Modernos/Hölderlin"
+variants = ["Hölderlin", "Holderlin", "Friedrich Hölderlin"]
+works = ["Hyperion", "Der Tod des Empedokles", "Sämtliche Werke"]
+
+[[authors]]
+canonical = "Arthur Schopenhauer"
+school = "Filosofia Moderna"
+folder = "Modernos/Schopenhauer"
+variants = ["Schopenhauer", "Arthur Schopenhauer"]
+works = ["Die Welt als Wille und Vorstellung", "Parerga und Paralipomena", "Sämmtliche Werke"]
+
+[[authors]]
+canonical = "Søren Kierkegaard"
+school = "Filosofia Moderna"
+folder = "Modernos/Kierkegaard"
+variants = ["Kierkegaard", "Soren Kierkegaard", "Søren Kierkegaard"]
+works = ["Enten-Eller", "Frygt og Bæven", "Sygdommen til Døden"]
+
+[[authors]]
+canonical = "Johann Jakob Bachofen"
+school = "Filosofia Moderna"
+folder = "Modernos/Bachofen"
+variants = ["Bachofen", "Johann Jakob Bachofen", "J. J. Bachofen"]
+works = ["Das Mutterrecht", "Gräbersymbolik", "Mutterrecht und Urreligion"]
+
+[[authors]]
+canonical = "Friedrich Nietzsche"
+school = "Filosofia Moderna"
+folder = "Modernos/Nietzsche"
+variants = ["Nietzsche", "Friedrich Nietzsche", "F. Nietzsche"]
+works = ["Also sprach Zarathustra", "Jenseits von Gut und Böse", "Die Geburt der Tragödie", "Die fröhliche Wissenschaft", "Zur Genealogie der Moral"]
+
+[[authors]]
+canonical = "Antonio Rosmini"
+school = "Filosofia Moderna"
+folder = "Modernos/Rosmini"
+variants = ["Rosmini", "Antonio Rosmini", "Rosmini-Serbati"]
+works = ["Nuovo Saggio", "Teosofia", "Psicologia", "Filosofia del Diritto"]
+
+[[authors]]
+canonical = "John Henry Newman"
+school = "Filosofia Moderna"
+folder = "Modernos/Newman"
+variants = ["Newman", "John Henry Newman", "Cardinal Newman"]
+works = ["Grammar of Assent", "Idea of a University", "Development of Christian Doctrine"]
+
+# ==================== SÉCULO XX ====================
+[[authors]]
+canonical = "Edmund Husserl"
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia/Husserl"
+variants = ["Husserl", "Edmund Husserl"]
+works = ["Logische Untersuchungen", "Ideen", "Cartesianische Meditationen", "Krisis"]
+
+[[authors]]
+canonical = "Martin Heidegger"
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia/Heidegger"
+variants = ["Heidegger", "Martin Heidegger"]
+works = ["Sein und Zeit", "Beiträge zur Philosophie", "Parmenides", "Holzwege"]
+
+[[authors]]
+canonical = "Max Scheler"
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia/Scheler"
+variants = ["Scheler", "Max Scheler"]
+works = ["Der Formalismus in der Ethik", "Wesen und Formen der Sympathie"]
+
+[[authors]]
+canonical = "Edith Stein"
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia/Edith Stein"
+variants = ["Edith Stein", "Teresa Benedicta a Cruce"]
+works = ["Endliches und ewiges Sein", "Zum Problem der Einfühlung", "Kreuzeswissenschaft"]
+
+[[authors]]
+canonical = "Oswald Spengler"
+school = "Crítica da Modernidade"
+folder = "Século XX/Spengler"
+variants = ["Spengler", "Oswald Spengler"]
+works = ["Der Untergang des Abendlandes", "Der Mensch und die Technik"]
+
+[[authors]]
+canonical = "Carl Schmitt"
+school = "Filosofia Política"
+folder = "Século XX/Carl Schmitt"
+variants = ["Carl Schmitt", "Schmitt"]
+works = ["Politische Theologie", "Der Begriff des Politischen", "Der Nomos der Erde", "Römischer Katholizismus und politische Form"]
+
+[[authors]]
+canonical = "Eric Voegelin"
+school = "Filosofia Política"
+folder = "Século XX/Eric Voegelin"
+variants = ["Eric Voegelin", "Voegelin"]
+works = ["Order and History", "The New Science of Politics", "History of Political Ideas"]
+
+[[authors]]
+canonical = "Leo Strauss"
+school = "Filosofia Política"
+folder = "Século XX/Leo Strauss"
+variants = ["Leo Strauss", "Strauss"]
+works = ["Natural Right and History", "Persecution and the Art of Writing", "The City and Man"]
+
+[[authors]]
+canonical = "Simone Weil"
+school = "Século XX"
+folder = "Século XX/Simone Weil"
+variants = ["Simone Weil", "Weil"]
+works = ["La Pesanteur et la Grâce", "L'Enracinement", "Attente de Dieu", "Intuitions pré-chrétiennes"]
+
+[[authors]]
+canonical = "Pierre Hadot"
+school = "História da Filosofia Antiga"
+folder = "Século XX/Pierre Hadot"
+variants = ["Pierre Hadot", "Hadot"]
+works = ["Exercices spirituels et philosophie antique", "Plotin ou la simplicité du regard"]
+
+[[authors]]
+canonical = "René Guénon"
+school = "Estudos Tradicionais"
+folder = "Século XX/Estudos Tradicionais/René Guénon"
+variants = ["René Guénon", "Rene Guenon", "Guénon", "Guenon"]
+works = ["La Crise du monde moderne", "Le Règne de la quantité", "L'Erreur spirite"]
+
+[[authors]]
+canonical = "Ananda Coomaraswamy"
+school = "Estudos Tradicionais"
+folder = "Século XX/Estudos Tradicionais/Coomaraswamy"
+variants = ["Coomaraswamy", "Ananda Coomaraswamy"]
+works = ["Time and Eternity", "Hinduism and Buddhism", "Spiritual Authority and Temporal Power"]
+
+[[authors]]
+canonical = "Julius Evola"
+school = "Estudos Tradicionais"
+folder = "Século XX/Estudos Tradicionais/Julius Evola"
+variants = ["Evola", "Julius Evola"]
+works = ["Rivolta contro il mondo moderno", "Cavalcare la tigre", "La tradizione ermetica"]
+
+[[authors]]
+canonical = "Henry Corbin"
+school = "Estudos Orientais"
+folder = "Século XX/Henry Corbin"
+variants = ["Henry Corbin", "Corbin"]
+works = ["En Islam iranien", "L'Imagination créatrice", "Avicenne et le récit visionnaire"]
+
+[[authors]]
+canonical = "Alasdair MacIntyre"
+school = "Ética e Tradição"
+folder = "Século XX/MacIntyre"
+variants = ["MacIntyre", "Alasdair MacIntyre"]
+works = ["After Virtue", "Whose Justice Which Rationality", "Three Rival Versions"]
+
+[[authors]]
+canonical = "Charles Taylor"
+school = "Filosofia Política"
+folder = "Século XX/Charles Taylor"
+variants = ["Charles Taylor"]
+works = ["Sources of the Self", "A Secular Age"]
+
+[[authors]]
+canonical = "Ernst Jünger"
+school = "Crítica da Modernidade"
+folder = "Século XX/Ernst Jünger"
+variants = ["Ernst Jünger", "Ernst Junger", "Jünger"]
+works = ["Der Arbeiter", "In Stahlgewittern", "Der Waldgang"]
+
+[[authors]]
+canonical = "Pavel Florensky"
+school = "Filosofia Russa"
+folder = "Século XX/Filosofia Russa/Florensky"
+variants = ["Florensky", "Pavel Florensky", "Florenskij"]
+works = ["The Pillar and Ground of the Truth", "Iconostasis"]
+
+[[authors]]
+canonical = "Nikolai Berdyaev"
+school = "Filosofia Russa"
+folder = "Século XX/Filosofia Russa/Berdyaev"
+variants = ["Berdyaev", "Nikolai Berdyaev", "Berdiaev"]
+works = ["The Meaning of the Creative Act", "The Destiny of Man"]
+
+[[authors]]
+canonical = "Sergei Bulgakov"
+school = "Filosofia Russa"
+folder = "Século XX/Filosofia Russa/Bulgakov"
+variants = ["Bulgakov", "Sergei Bulgakov", "Serge Boulgakov"]
+works = ["Unfading Light", "Sophia"]
+
+[[authors]]
+canonical = "Vladimir Solovyov"
+school = "Filosofia Russa"
+folder = "Século XX/Filosofia Russa/Solovyov"
+variants = ["Solovyov", "Vladimir Solovyov", "Soloviev", "Solowjew"]
+works = ["Lectures on Divine Humanity", "The Justification of the Good"]
+
+[[authors]]
+canonical = "Xavier Zubiri"
+school = "Século XX"
+folder = "Século XX/Zubiri"
+variants = ["Zubiri", "Xavier Zubiri"]
+works = ["Sobre la esencia", "Inteligencia sentiente", "Naturaleza, historia, Dios"]
+
+[[authors]]
+canonical = "Karol Wojtyła"
+school = "Fenomenologia"
+folder = "Século XX/Karol Wojtyła"
+variants = ["Wojtyla", "Karol Wojtyła", "João Paulo II", "Ioannes Paulus II"]
+works = ["Osoba i czyn", "Love and Responsibility"]
+
+[[authors]]
+canonical = "Gabriel Marcel"
+school = "Século XX"
+folder = "Século XX/Gabriel Marcel"
+variants = ["Gabriel Marcel", "Marcel"]
+works = ["Être et Avoir", "Journal Métaphysique"]
+
+[[authors]]
+canonical = "Louis Lavelle"
+school = "Século XX"
+folder = "Século XX/Louis Lavelle"
+variants = ["Louis Lavelle", "Lavelle"]
+works = ["De l'Acte", "De l'Être", "La Dialectique de l'Éternel Présent"]
+
+[[authors]]
+canonical = "Maurice Blondel"
+school = "Século XX"
+folder = "Século XX/Maurice Blondel"
+variants = ["Blondel", "Maurice Blondel"]
+works = ["L'Action", "La Pensée", "L'Être et les êtres"]
+
+[[authors]]
+canonical = "Dietrich von Hildebrand"
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia/Hildebrand"
+variants = ["Hildebrand", "Dietrich von Hildebrand"]
+works = ["Ethics", "What is Philosophy", "Transformation in Christ"]
+
+[[authors]]
+canonical = "Joseph Pieper"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Josef Pieper"
+variants = ["Josef Pieper", "Joseph Pieper", "Pieper"]
+works = ["Muße und Kult", "Über die Gerechtigkeit", "The Silence of St. Thomas"]
+
+[[authors]]
+canonical = "Cornelio Fabro"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Cornelio Fabro"
+variants = ["Cornelio Fabro", "Fabro"]
+works = ["La Nozione Metafisica di Partecipazione", "Partecipazione e Causalità"]
+
+[[authors]]
+canonical = "Ludwig Wittgenstein"
+school = "Filosofia Analítica"
+folder = "Século XX/Wittgenstein"
+variants = ["Wittgenstein", "Ludwig Wittgenstein"]
+works = ["Tractatus Logico-Philosophicus", "Philosophische Untersuchungen"]
+
+[[authors]]
+canonical = "Gottlob Frege"
+school = "Filosofia Analítica"
+folder = "Século XX/Frege"
+variants = ["Frege", "Gottlob Frege"]
+works = ["Begriffsschrift", "Die Grundlagen der Arithmetik", "Sinn und Bedeutung"]
+
+[[authors]]
+canonical = "Alfred North Whitehead"
+school = "Século XX"
+folder = "Século XX/Whitehead"
+variants = ["Whitehead", "Alfred North Whitehead"]
+works = ["Process and Reality", "Science and the Modern World"]
+
+[[authors]]
+canonical = "Bernard Lonergan"
+school = "Tomismo"
+folder = "Escolástica/Tomismo/Lonergan"
+variants = ["Lonergan", "Bernard Lonergan"]
+works = ["Insight", "Method in Theology", "Verbum"]
+
+[[authors]]
+canonical = "Henri de Lubac"
+school = "Século XX"
+folder = "Século XX/Henri de Lubac"
+variants = ["Henri de Lubac", "de Lubac"]
+works = ["Surnaturel", "Exégèse médiévale", "Catholicisme"]
+
+[[authors]]
+canonical = "Hans Urs von Balthasar"
+school = "Século XX"
+folder = "Século XX/Balthasar"
+variants = ["Balthasar", "Hans Urs von Balthasar"]
+works = ["Herrlichkeit", "Theodramatik", "Theologik"]
+
+[[authors]]
+canonical = "Raimundo de Penaforte"
+school = "Escolástica Medieval"
+folder = "Escolástica/Raimundo de Penaforte"
+variants = ["Raymundus de Pennaforte", "Raimundo de Penaforte"]
+works = ["Summa de Poenitentia"]
+
+[[authors]]
+canonical = "Gilles de Roma"
+school = "Escolástica Medieval"
+folder = "Escolástica/Egídio Romano"
+variants = ["Aegidius Romanus", "Egídio Romano", "Giles of Rome", "Aegidii Romani"]
+works = ["Theoremata de Esse et Essentia", "De Regimine Principum", "In Sententias"]
+
+[[authors]]
+canonical = "Henrique de Ghent"
+school = "Escolástica Medieval"
+folder = "Escolástica/Henrique de Ghent"
+variants = ["Henricus de Gandavo", "Henrique de Ghent", "Henry of Ghent", "Henrici de Gandavo"]
+works = ["Quodlibeta", "Summa Quaestionum Ordinariarum"]
+
+[[authors]]
+canonical = "Pedro Hispano"
+school = "Escolástica Medieval"
+folder = "Escolástica/Pedro Hispano"
+variants = ["Petrus Hispanus", "Pedro Hispano", "Joannes XXI", "Petri Hispani"]
+works = ["Summulae Logicales", "Tractatus"]
+
+[[authors]]
+canonical = "Guilherme de Auxerre"
+school = "Escolástica Medieval"
+folder = "Escolástica/Guilherme de Auxerre"
+variants = ["Guillelmus Altissiodorensis", "William of Auxerre", "Guilherme de Auxerre"]
+works = ["Summa Aurea"]
+
+[[authors]]
+canonical = "Hugo de Folieto"
+school = "Escolástica Medieval"
+folder = "Escolástica/Hugo de Folieto"
+variants = ["Hugo de Folieto", "Hugh of Fouilloy"]
+works = ["De Claustro Animae", "De Bestiis"]
+
+[[authors]]
+canonical = "Bernardo de Claraval"
+school = "Patrística"
+folder = "Escolástica/Bernardo de Claraval"
+variants = ["Bernardus Claraevallensis", "Bernardi", "Bernard of Clairvaux", "São Bernardo"]
+works = ["Opera Omnia", "Sermones super Cantica Canticorum", "De Consideratione"]
+
+[[authors]]
+canonical = "Beda, o Venerável"
+school = "Patrística"
+folder = "Patrística/Beda"
+variants = ["Beda Venerabilis", "Bedae", "Venerable Bede", "Bède le Vénérable"]
+works = ["Opera Omnia", "Historia Ecclesiastica"]
+
+[[authors]]
+canonical = "Isidoro de Sevilha"
+school = "Patrística"
+folder = "Patrística/Isidoro de Sevilha"
+variants = ["Isidorus Hispalensis", "Isidori", "Isidore of Seville", "Santo Isidoro"]
+works = ["Etymologiae", "Sententiae", "Opera Omnia"]
+
+[[authors]]
+canonical = "Alcuíno de York"
+school = "Escolástica Medieval"
+folder = "Escolástica/Alcuíno"
+variants = ["Alcuinus", "Alcuini", "Alcuin of York", "Alcuíno"]
+works = ["Opera Omnia", "De Fide Sanctae et Individuae Trinitatis"]
+
+[[authors]]
+canonical = "Cassiodoro"
+school = "Patrística"
+folder = "Patrística/Cassiodoro"
+variants = ["Cassiodorus", "Cassiodori", "Flavius Magnus Aurelius Cassiodorus"]
+works = ["Institutiones", "De Anima", "Variae"]
+
+[[authors]]
+canonical = "Hilário de Poitiers"
+school = "Patrística"
+folder = "Patrística/Hilário de Poitiers"
+variants = ["Hilarius Pictaviensis", "Hilarii", "Hilary of Poitiers", "Hilaire de Poitiers"]
+works = ["De Trinitate", "Opera Omnia"]
+
+[[authors]]
+canonical = "Leão Magno"
+school = "Patrística"
+folder = "Patrística/Leão Magno"
+variants = ["Leo Magnus", "Leonis Magni", "Leo the Great", "São Leão Magno"]
+works = ["Sermones", "Epistulae", "Opera Omnia"]
+
+[[authors]]
+canonical = "Gregório Magno"
+school = "Patrística"
+folder = "Patrística/Gregório Magno"
+variants = ["Gregorius Magnus", "Gregorii Magni", "Gregory the Great", "São Gregório Magno"]
+works = ["Moralia in Job", "Regula Pastoralis", "Dialogi"]
+
+[[authors]]
+canonical = "Justo Lípsio"
+school = "Renascimento"
+folder = "Renascimento/Justo Lípsio"
+variants = ["Justus Lipsius", "Iustus Lipsius", "Lipsii", "Justo Lípsio"]
+works = ["De Constantia", "Politica", "Manuductio ad Stoicam Philosophiam"]
+
+[[authors]]
+canonical = "Baltasar Gracián"
+school = "Filosofia Moderna"
+folder = "Modernos/Baltasar Gracián"
+variants = ["Baltasar Gracián", "Gracian", "Balthasar Gracian"]
+works = ["Oráculo Manual", "El Criticón", "Agudeza y Arte de Ingenio"]
+
+[[authors]]
+canonical = "Thomas Hobbes"
+school = "Filosofia Moderna"
+folder = "Modernos/Hobbes"
+variants = ["Hobbes", "Thomas Hobbes", "Hobbesii"]
+works = ["Leviathan", "De Cive", "Elementa Philosophiae"]
+
+[[authors]]
+canonical = "John Locke"
+school = "Filosofia Moderna"
+folder = "Modernos/Locke"
+variants = ["Locke", "John Locke"]
+works = ["An Essay Concerning Human Understanding", "Two Treatises of Government"]
+
+[[authors]]
+canonical = "Jean-Jacques Rousseau"
+school = "Filosofia Moderna"
+folder = "Modernos/Rousseau"
+variants = ["Rousseau", "Jean-Jacques Rousseau"]
+works = ["Du Contrat Social", "Émile", "Discours sur l'inégalité"]
+
+[[authors]]
+canonical = "Johann Gottfried Herder"
+school = "Contra-Iluminismo"
+folder = "Modernos/Herder"
+variants = ["Herder", "Johann Gottfried Herder"]
+works = ["Ideen zur Philosophie der Geschichte", "Abhandlung über den Ursprung der Sprache"]
+
+[[authors]]
+canonical = "Johann Georg Hamann"
+school = "Contra-Iluminismo"
+folder = "Modernos/Hamann"
+variants = ["Hamann", "Johann Georg Hamann"]
+works = ["Sokratische Denkwürdigkeiten", "Aesthetica in Nuce"]
+
+[[authors]]
+canonical = "Friedrich Heinrich Jacobi"
+school = "Idealismo Alemão"
+folder = "Modernos/Jacobi"
+variants = ["Jacobi", "Friedrich Heinrich Jacobi"]
+works = ["Über die Lehre des Spinoza", "David Hume über den Glauben"]
+
+[[authors]]
+canonical = "Friedrich Schleiermacher"
+school = "Idealismo Alemão"
+folder = "Modernos/Schleiermacher"
+variants = ["Schleiermacher", "Friedrich Schleiermacher"]
+works = ["Über die Religion", "Hermeneutik und Kritik", "Der christliche Glaube"]
+
+[[authors]]
+canonical = "Wilhelm Dilthey"
+school = "Século XX"
+folder = "Século XX/Dilthey"
+variants = ["Dilthey", "Wilhelm Dilthey"]
+works = ["Einleitung in die Geisteswissenschaften", "Gesammelte Schriften"]
+
+[[authors]]
+canonical = "Henri Bergson"
+school = "Século XX"
+folder = "Século XX/Bergson"
+variants = ["Bergson", "Henri Bergson"]
+works = ["L'Évolution créatrice", "Matière et Mémoire", "Les Deux Sources de la morale"]
+
+[[authors]]
+canonical = "Maurice Merleau-Ponty"
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia/Merleau-Ponty"
+variants = ["Merleau-Ponty", "Maurice Merleau-Ponty"]
+works = ["Phénoménologie de la perception", "Le Visible et l'Invisible"]
+
+[[authors]]
+canonical = "Emmanuel Levinas"
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia/Levinas"
+variants = ["Levinas", "Emmanuel Levinas"]
+works = ["Totalité et Infini", "Autrement qu'être"]
+
+[[authors]]
+canonical = "Hans-Georg Gadamer"
+school = "Fenomenologia"
+folder = "Século XX/Gadamer"
+variants = ["Gadamer", "Hans-Georg Gadamer"]
+works = ["Wahrheit und Methode"]
+
+[[authors]]
+canonical = "Paul Ricoeur"
+school = "Fenomenologia"
+folder = "Século XX/Ricoeur"
+variants = ["Ricoeur", "Paul Ricoeur", "Ricœur"]
+works = ["La Métaphore vive", "Temps et Récit", "Soi-même comme un autre"]
+
+[[authors]]
+canonical = "Mário Ferreira dos Santos"
+school = "Filosofia Brasileira"
+folder = "Filosofia Brasileira/Mário Ferreira dos Santos"
+variants = ["Mário Ferreira dos Santos", "Mario Ferreira dos Santos", "MFS"]
+works = ["Filosofia Concreta", "Tratado de Simbólica", "Pitágoras e o Tema do Número"]
+
+[[authors]]
+canonical = "Vicente Ferreira da Silva"
+school = "Filosofia Brasileira"
+folder = "Filosofia Brasileira/Vicente Ferreira da Silva"
+variants = ["Vicente Ferreira da Silva"]
+works = ["Obras Completas", "Dialética das Consciências", "Exegese da Ação"]
+
+[[authors]]
+canonical = "Farias Brito"
+school = "Filosofia Brasileira"
+folder = "Filosofia Brasileira/Farias Brito"
+variants = ["Farias Brito", "Raimundo de Farias Brito"]
+works = ["Finalidade do Mundo", "A Verdade como Regra das Ações", "O Mundo Interior"]
+
+[[authors]]
+canonical = "Otto Maria Carpeaux"
+school = "Crítica e História das Ideias"
+folder = "Literatura e Ideias/Carpeaux"
+variants = ["Otto Maria Carpeaux", "Carpeaux"]
+works = ["História da Literatura Ocidental"]
+
+[[authors]]
+canonical = "Agostinho da Silva"
+school = "Filosofia Lusófona"
+folder = "Filosofia Lusófona/Agostinho da Silva"
+variants = ["Agostinho da Silva"]
+works = ["Considerações", "Reflexão"]
+
+[[authors]]
+canonical = "Leonardo Coimbra"
+school = "Filosofia Lusófona"
+folder = "Filosofia Lusófona/Leonardo Coimbra"
+variants = ["Leonardo Coimbra"]
+works = ["O Criacionismo", "A Alegria, a Dor e a Graça"]
+
+[[authors]]
+canonical = "Antero de Quental"
+school = "Filosofia Lusófona"
+folder = "Filosofia Lusófona/Antero de Quental"
+variants = ["Antero de Quental"]
+works = ["Tendências Gerais da Filosofia", "Odes Modernas"]
+
+[[authors]]
+canonical = "Ralph Cudworth"
+school = "Platonismo"
+folder = "Filosofia Moderna/Platonismo de Cambridge/Ralph Cudworth"
+variants = ["Ralph Cudworth", "Cudworth", "Radulphi Cudworthi"]
+works = ["The True Intellectual System of the Universe"]
+
+[[authors]]
+canonical = "Henry More"
+school = "Platonismo"
+folder = "Filosofia Moderna/Platonismo de Cambridge/Henry More"
+variants = ["Henry More", "Henricus Morus"]
+works = ["Enchiridion Metaphysicum", "Opera Omnia"]

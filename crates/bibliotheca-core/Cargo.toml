@@ -1,0 +1,32 @@
+[package]
+name = "bibliotheca-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Núcleo determinístico do Bibliotheca: onomástica filosófica, parser de volumes, forense/renderização PDF, organizador com Undo, catálogo SQLite FTS5 e exportação acadêmica."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+directories.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+regex.workspace = true
+unicode-normalization.workspace = true
+once_cell.workspace = true
+lopdf.workspace = true
+hayro.workspace = true
+hayro-syntax.workspace = true
+png.workspace = true
+sha2.workspace = true
+hex.workspace = true
+redb.workspace = true
+keyring.workspace = true
+lru.workspace = true
+walkdir.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

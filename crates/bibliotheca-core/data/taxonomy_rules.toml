@@ -1,0 +1,144 @@
+# Regras taxonômicas padrão do Bibliotheca (extensíveis em %APPDATA%/Bibliotheca/taxonomy_rules.toml)
+
+[defaults]
+fallback_folder = "A Classificar"
+
+[[rules]]
+school = "Pré-Socráticos"
+folder = "Filosofia Antiga/Pré-Socráticos"
+keywords = ["pre-socratic", "presocratic", "eleat", "milesi", "heraclit", "parmenid", "empedocl"]
+
+[[rules]]
+school = "Pitagorismo"
+folder = "Filosofia Antiga/Pitagóricos"
+keywords = ["pythagor", "pitagor", "aurea carmina", "archyt"]
+
+[[rules]]
+school = "Platonismo"
+folder = "Filosofia Antiga/Platão e Platonismo"
+keywords = ["plato", "platon", "platao", "timaeus", "timeu", "parmenides", "symposium", "phaedo", "phaedrus"]
+
+[[rules]]
+school = "Neoplatonismo"
+folder = "Filosofia Antiga/Neoplatonismo"
+keywords = ["neoplaton", "plotin", "procl", "iamblich", "jamblic", "porphyr", "porfir", "damasc", "simplic", "olympiodor"]
+
+[[rules]]
+school = "Aristotelismo"
+folder = "Filosofia Antiga/Aristóteles e Comentadores"
+keywords = ["aristot", "metaphysic", "physic", "organon", "ethica nicomach", "de anima", "categor"]
+
+[[rules]]
+school = "Estoicismo"
+folder = "Filosofia Antiga/Estoicismo"
+keywords = ["stoic", "estoic", "senec", "epictet", "marcus aurel", "posidon"]
+
+[[rules]]
+school = "Ceticismo"
+folder = "Filosofia Antiga/Ceticismo"
+keywords = ["sextus empiric", "pyrrhoni", "cetic", "skeptic"]
+
+[[rules]]
+school = "Patrística"
+folder = "Patrística"
+keywords = ["patrolog", "patristic", "augustin", "agostinh", "origen", "clemens", "nyssen", "dionys", "maximus confessor"]
+
+[[rules]]
+school = "Bizantinos"
+folder = "Patrística/Bizantinos"
+keywords = ["palamas", "psell", "pletho", "bessarion", "byzantin"]
+
+[[rules]]
+school = "Tomismo"
+folder = "Escolástica/Tomismo"
+keywords = ["thom", "tomas", "aquin", "summa", "cajetan", "caetano", "banez", "zumel", "poinsot", "capreol", "billuart", "gonet", "salmantic"]
+
+[[rules]]
+school = "Escotismo"
+folder = "Escolástica/Escotismo"
+keywords = ["scotus", "escot", "scot", "ordinatio", "oxoniens", "bonaventur", "mastri", "lychet", "poncius"]
+
+[[rules]]
+school = "Nominalismo"
+folder = "Escolástica/Nominalismo"
+keywords = ["ockham", "occam", "buridan", "nominal", "biel", "ariminens"]
+
+[[rules]]
+school = "Segunda Escolástica"
+folder = "Escolástica/Segunda Escolástica"
+keywords = ["suarez", "molina", "conimbric", "fonsec", "toletus", "arriaga", "vazquez", "caramuel", "disputationes metaphysicae"]
+
+[[rules]]
+school = "Lulismo"
+folder = "Escolástica/Lulismo"
+keywords = ["llull", "lull", "lulio", "ars magna", "ars brevis"]
+
+[[rules]]
+school = "Escolástica Medieval"
+folder = "Escolástica"
+keywords = ["sentent", "quodlibet", "scholast", "escolast", "anselm", "abaelard", "lombard"]
+
+[[rules]]
+school = "Falsafa"
+folder = "Filosofia Medieval/Falsafa"
+keywords = ["avicenn", "ibn sina", "averro", "ibn rushd", "farabi", "kindi", "ghazali", "suhraward", "ibn arabi", "mulla sadra"]
+
+[[rules]]
+school = "Filosofia Judaica"
+folder = "Filosofia Medieval/Filosofia Judaica"
+keywords = ["maimonid", "perplex", "egares", "rambam", "moreh"]
+
+[[rules]]
+school = "Cabala"
+folder = "Filosofia Medieval/Cabala"
+keywords = ["kabbala", "cabala", "zohar", "luria", "cordovero", "sefir"]
+
+[[rules]]
+school = "Renascimento"
+folder = "Renascimento"
+keywords = ["ficin", "mirandol", "cusan", "reuchlin", "zorzi", "agrippa", "paracels", "bruno", "campanell", "fludd", "maier", "khunrath", "kircher"]
+
+[[rules]]
+school = "Mística Renana"
+folder = "Mística e Espiritualidade"
+keywords = ["eckhart", "tauler", "suso", "seuse", "ruusbroec", "rusbroch", "weigel", "boehme", "bohme", "silesius", "gichtel"]
+
+[[rules]]
+school = "Filosofia Moderna"
+folder = "Modernos"
+keywords = ["descartes", "spinoza", "espinosa", "leibniz", "pascal", "malebranche", "wolff", "berkeley", "locke", "hume", "schopenhauer", "nietzsche", "kierkegaard"]
+
+[[rules]]
+school = "Contra-Iluminismo"
+folder = "Modernos/Contra-Iluminismo"
+keywords = ["vico", "maistre", "saint-martin", "burke", "hamann", "herder"]
+
+[[rules]]
+school = "Idealismo Alemão"
+folder = "Modernos/Idealismo Alemão"
+keywords = ["kant", "fichte", "schelling", "hegel", "baader", "novalis", "holderlin", "schleiermacher"]
+
+[[rules]]
+school = "Fenomenologia"
+folder = "Século XX/Fenomenologia"
+keywords = ["husserl", "heidegger", "scheler", "edith stein", "merleau-ponty", "levinas", "gadamer", "ricoeur", "hildebrand"]
+
+[[rules]]
+school = "Filosofia Política"
+folder = "Século XX/Filosofia Política"
+keywords = ["schmitt", "voegelin", "leo strauss", "charles taylor"]
+
+[[rules]]
+school = "Estudos Tradicionais"
+folder = "Século XX/Estudos Tradicionais"
+keywords = ["guenon", "coomaraswamy", "evola"]
+
+[[rules]]
+school = "Filosofia Brasileira"
+folder = "Filosofia Brasileira"
+keywords = ["mario ferreira", "vicente ferreira", "farias brito"]
+
+[[rules]]
+school = "Filosofia Lusófona"
+folder = "Filosofia Lusófona"
+keywords = ["agostinho da silva", "leonardo coimbra", "antero de quental"]

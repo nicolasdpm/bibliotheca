@@ -1,0 +1,30 @@
+[package]
+name = "bibliotheca-sources"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Conectores multi-repositório (somente PDF) e downloader concorrente com retomada HTTP Range para o Bibliotheca."
+
+[dependencies]
+bibliotheca-core.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+futures-util.workspace = true
+url.workspace = true
+urlencoding.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+quick-xml.workspace = true
+regex.workspace = true
+sha2.workspace = true
+hex.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+lopdf.workspace = true
+wiremock.workspace = true
+tempfile.workspace = true
+tokio = { version = "1.42", features = ["full"] }

@@ -1,0 +1,32 @@
+[package]
+name = "bibliotheca-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Interface desktop nativa em Rust puro (egui/eframe + hayro PDF Viewer) para o Bibliotheca."
+
+[[bin]]
+name = "bibliotheca-gui"
+path = "src/main.rs"
+
+[dependencies]
+bibliotheca-core.workspace = true
+bibliotheca-sources.workspace = true
+bibliotheca-agent.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui_extras.workspace = true
+rfd.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+directories.workspace = true
+chrono.workspace = true
+url.workspace = true
+walkdir.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

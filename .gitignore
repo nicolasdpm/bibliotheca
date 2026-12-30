@@ -1,0 +1,31 @@
+# Artefatos de compilação Rust
+/target
+**/*.rs.bk
+
+# Bancos locais, downloads e logs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.part
+*.log
+
+# Configurações locais e segredos
+.env
+.env.*
+config.local.toml
+onomastics_custom.toml
+taxonomy_rules_custom.toml
+
+# Bibliotecas de teste locais
+/biblioteca_teste
+/tmp
+
+# Sistema / IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
