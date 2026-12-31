@@ -4,7 +4,7 @@ Ferramenta em **Rust puro** para buscar, inspecionar e organizar **PDFs de filos
 
 Funciona **100% sem IA**. Se você quiser usar um agente opcional para ajudar nas buscas e na conferência de folhas de rosto, basta configurar sua própria chave de API.
 
-> **Versão atual:** `v0.1.0-beta.1` (pre-release). Já dá para usar no dia a dia, mas ainda estamos melhorando interface, catálogo de autores e integração com mais acervos.
+> **Versão atual:** `v0.2.0-beta.1` (pre-release). Já dá para usar no dia a dia, e vamos continuar expandindo ainda mais o catálogo de autores, os acervos integrados e a interface nas próximas versões.
 
 ---
 

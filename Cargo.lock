@@ -568,7 +568,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bibliotheca-agent"
-version = "0.1.0-beta.1"
+version = "0.2.0-beta.1"
 dependencies = [
  "base64 0.22.1",
  "bibliotheca-core",
@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "bibliotheca-cli"
-version = "0.1.0-beta.1"
+version = "0.2.0-beta.1"
 dependencies = [
  "anyhow",
  "bibliotheca-agent",
@@ -609,7 +609,7 @@ dependencies = [
 
 [[package]]
 name = "bibliotheca-core"
-version = "0.1.0-beta.1"
+version = "0.2.0-beta.1"
 dependencies = [
  "chrono",
  "directories",
@@ -637,7 +637,7 @@ dependencies = [
 
 [[package]]
 name = "bibliotheca-gui"
-version = "0.1.0-beta.1"
+version = "0.2.0-beta.1"
 dependencies = [
  "bibliotheca-agent",
  "bibliotheca-core",
@@ -661,7 +661,7 @@ dependencies = [
 
 [[package]]
 name = "bibliotheca-sources"
-version = "0.1.0-beta.1"
+version = "0.2.0-beta.1"
 dependencies = [
  "bibliotheca-core",
  "chrono",

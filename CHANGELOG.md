@@ -2,7 +2,7 @@
 
 Todas as mudanças relevantes do **Bibliotheca** são registradas aqui. O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado — pronto para v0.2.0-beta.1]
+## [0.2.0-beta.1] - 2026-12-31
 
 ### Adicionado
 - Catálogo onomástico expandido de 251 para **546 autores** (incluindo sofistas, socráticos menores, comentaristas gregos de Aristóteles, patrística oriental e ocidental, escolástica medieval, segunda escolástica, falsafa, filosofia judaica, renascimento, filosofia moderna, analítica, russa e luso-brasileira) e taxonomia correspondente.
