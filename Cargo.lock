@@ -581,6 +581,7 @@ dependencies = [
  "thiserror 2.0.27",
  "tokio",
  "tracing",
+ "urlencoding",
  "uuid",
  "wiremock",
 ]

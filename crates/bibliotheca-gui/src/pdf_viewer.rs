@@ -124,19 +124,21 @@ impl PdfViewerState {
     /// Desenha controles de paginação, zoom e a página renderizada.
     pub fn ui(&mut self, ui: &mut egui::Ui, pal: Palette) {
         if self.current_path.is_none() {
-            ui.centered_and_justified(|ui| {
-                ui.label(
-                    egui::RichText::new("Selecione um PDF na biblioteca ou em um download concluído para visualizar.")
-                        .color(pal.text_muted),
-                );
-            });
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(
+                        "Selecione um PDF na biblioteca ou em um download concluido para visualizar.",
+                    )
+                    .color(pal.text_muted),
+                )
+                .wrap(),
+            );
             return;
         }
 
-        // Barra de controles compacta
+        // Barra de controles compacta (glifos universais sem tofu)
         ui.horizontal_wrapped(|ui| {
-            if ui.button("◀").on_hover_text("Página anterior").clicked() && self.current_page > 1
-            {
+            if ui.button("<").on_hover_text("Pagina anterior").clicked() && self.current_page > 1 {
                 self.current_page -= 1;
                 self.request_render();
             }
@@ -150,7 +152,7 @@ impl PdfViewerState {
                     .monospace()
                     .color(pal.text_primary),
             );
-            if ui.button("▶").on_hover_text("Próxima página").clicked()
+            if ui.button(">").on_hover_text("Proxima pagina").clicked()
                 && (self.total_pages == 0 || self.current_page < self.total_pages)
             {
                 self.current_page += 1;
@@ -159,7 +161,7 @@ impl PdfViewerState {
 
             ui.separator();
 
-            if ui.button("−").on_hover_text("Reduzir zoom").clicked() {
+            if ui.button("-").on_hover_text("Reduzir zoom").clicked() {
                 self.zoom = (self.zoom - 0.2).max(0.4);
                 self.request_render();
             }
@@ -198,7 +200,12 @@ impl PdfViewerState {
             );
         }
         if let Some(ref err) = self.last_error {
-            ui.colored_label(pal.status_err, format!("Erro ao renderizar: {err}"));
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(format!("Erro ao renderizar: {err}")).color(pal.status_err),
+                )
+                .wrap(),
+            );
             return;
         }
 
@@ -208,7 +215,7 @@ impl PdfViewerState {
                 .show(ui, |ui| {
                     let avail = ui.available_width().max(120.0);
                     let size = tex.size_vec2();
-                    let display_w = (avail - 8.0).min(size.x * self.zoom.max(0.7));
+                    let display_w = (avail - 12.0).max(80.0).min(size.x * self.zoom.max(0.7));
                     let aspect = if size.x > 0.0 { size.y / size.x } else { 1.414 };
                     ui.image((tex.id(), egui::vec2(display_w, display_w * aspect)));
                 });

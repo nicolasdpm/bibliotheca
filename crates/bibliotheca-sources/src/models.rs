@@ -9,11 +9,10 @@ use thiserror::Error;
 /// Erro retornado pelos conectores de acervos e pelo downloader concorrente.
 #[derive(Debug, Error)]
 pub enum SourceError {
-    #[error("Erro HTTP ({source_name}): {source}")]
+    #[error("Erro HTTP ({source_name}): {message}")]
     Http {
         source_name: String,
-        #[source]
-        source: reqwest::Error,
+        message: String,
     },
 
     #[error("Erro ao interpretar resposta de {source_name}: {message}")]
@@ -42,6 +41,16 @@ pub enum SourceError {
     InvalidUrl(String),
 }
 
+impl SourceError {
+    /// Remove URL/query string de `reqwest::Error` para evitar vazamento de chaves de API.
+    pub fn http(source_name: impl Into<String>, source: reqwest::Error) -> Self {
+        Self::Http {
+            source_name: source_name.into(),
+            message: source.without_url().to_string(),
+        }
+    }
+}
+
 pub type Result<T> = std::result::Result<T, SourceError>;
 
 /// Identificador dos repositórios suportados pelo Bibliotheca (somente PDF).
@@ -51,10 +60,15 @@ pub enum SourceKind {
     InternetArchive,
     Gallica,
     Mdz,
+    ERara,
     GoogleBooks,
     OpenLibrary,
     Prdl,
     HathiTrust,
+    Hal,
+    OpenAlex,
+    Zenodo,
+    Wikisource,
     Europeana,
     Dpla,
 }
@@ -65,10 +79,15 @@ impl SourceKind {
             Self::InternetArchive => "Internet Archive",
             Self::Gallica => "Gallica BnF",
             Self::Mdz => "MDZ Munique",
+            Self::ERara => "e-rara (Suíça)",
             Self::GoogleBooks => "Google Books",
             Self::OpenLibrary => "Open Library",
             Self::Prdl => "PRDL",
             Self::HathiTrust => "HathiTrust",
+            Self::Hal => "HAL Aberto",
+            Self::OpenAlex => "OpenAlex",
+            Self::Zenodo => "Zenodo",
+            Self::Wikisource => "Wikisource",
             Self::Europeana => "Europeana",
             Self::Dpla => "DPLA",
         }
@@ -79,10 +98,15 @@ impl SourceKind {
             Self::InternetArchive => "ia",
             Self::Gallica => "gallica",
             Self::Mdz => "mdz",
+            Self::ERara => "erara",
             Self::GoogleBooks => "gbooks",
             Self::OpenLibrary => "openlibrary",
             Self::Prdl => "prdl",
             Self::HathiTrust => "hathitrust",
+            Self::Hal => "hal",
+            Self::OpenAlex => "openalex",
+            Self::Zenodo => "zenodo",
+            Self::Wikisource => "wikisource",
             Self::Europeana => "europeana",
             Self::Dpla => "dpla",
         }
@@ -93,10 +117,15 @@ impl SourceKind {
             "ia" | "archive" | "internet_archive" => Some(Self::InternetArchive),
             "gallica" | "bnf" => Some(Self::Gallica),
             "mdz" | "bsb" | "munique" => Some(Self::Mdz),
+            "erara" | "e-rara" | "e_rara" => Some(Self::ERara),
             "gb" | "gbooks" | "google" | "google_books" => Some(Self::GoogleBooks),
             "ol" | "openlibrary" | "open_library" => Some(Self::OpenLibrary),
             "prdl" => Some(Self::Prdl),
             "hathi" | "hathitrust" => Some(Self::HathiTrust),
+            "hal" => Some(Self::Hal),
+            "openalex" | "oa" => Some(Self::OpenAlex),
+            "zenodo" => Some(Self::Zenodo),
+            "ws" | "wikisource" => Some(Self::Wikisource),
             "europeana" => Some(Self::Europeana),
             "dpla" => Some(Self::Dpla),
             _ => None,
@@ -177,10 +206,15 @@ impl Default for SearchOptions {
                 SourceKind::InternetArchive,
                 SourceKind::Gallica,
                 SourceKind::Mdz,
+                SourceKind::ERara,
                 SourceKind::GoogleBooks,
                 SourceKind::OpenLibrary,
                 SourceKind::Prdl,
                 SourceKind::HathiTrust,
+                SourceKind::Hal,
+                SourceKind::OpenAlex,
+                SourceKind::Zenodo,
+                SourceKind::Wikisource,
                 SourceKind::Europeana,
                 SourceKind::Dpla,
             ],

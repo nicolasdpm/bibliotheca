@@ -12,12 +12,8 @@ pub mod openai_compat;
 
 #[derive(Debug, Error)]
 pub enum ProviderError {
-    #[error("Erro HTTP ao comunicar com {provider}: {source}")]
-    Http {
-        provider: String,
-        #[source]
-        source: reqwest::Error,
-    },
+    #[error("Erro HTTP ao comunicar com {provider}: {message}")]
+    Http { provider: String, message: String },
 
     #[error("API de {provider} retornou status {status}: {body}")]
     ApiStatus {
@@ -31,6 +27,16 @@ pub enum ProviderError {
 
     #[error("Chave de API ausente para {0}. Configure nas Configurações.")]
     MissingKey(String),
+}
+
+impl ProviderError {
+    /// Remove qualquer URL/query string (evitando vazamento de chaves em mensagens de erro).
+    pub fn http(provider: impl Into<String>, source: reqwest::Error) -> Self {
+        Self::Http {
+            provider: provider.into(),
+            message: source.without_url().to_string(),
+        }
+    }
 }
 
 pub type ProviderResult<T> = std::result::Result<T, ProviderError>;
@@ -59,6 +65,9 @@ pub struct ToolCall {
     pub id: String,
     pub name: String,
     pub arguments: Value,
+    /// Assinatura de raciocínio exigida por modelos Gemini 2.5+/3.x ao reenviar `functionCall`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thought_signature: Option<String>,
 }
 
 /// Mensagem unificada trocada entre o loop do agente e qualquer provedor LLM.

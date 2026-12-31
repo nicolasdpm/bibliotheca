@@ -46,7 +46,7 @@ impl AiProviderKind {
 
     pub fn default_model(&self) -> &'static str {
         match self {
-            Self::GoogleAiStudio => "gemini-2.5-flash",
+            Self::GoogleAiStudio => "gemini-3.5-flash-lite",
             Self::OpenAiCompat => "gpt-4o-mini",
             Self::Anthropic => "claude-3-5-sonnet-latest",
         }
@@ -61,16 +61,30 @@ impl AiProviderKind {
     }
 }
 
+fn default_true() -> bool {
+    true
+}
+
 /// Fontes de acervos PDF habilitáveis pelo usuário.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EnabledSources {
     pub internet_archive: bool,
     pub gallica: bool,
     pub mdz: bool,
+    #[serde(default = "default_true")]
+    pub e_rara: bool,
     pub google_books: bool,
     pub open_library: bool,
     pub prdl: bool,
     pub hathitrust: bool,
+    #[serde(default = "default_true")]
+    pub hal: bool,
+    #[serde(default = "default_true")]
+    pub openalex: bool,
+    #[serde(default = "default_true")]
+    pub zenodo: bool,
+    #[serde(default = "default_true")]
+    pub wikisource: bool,
     pub europeana: bool,
     pub dpla: bool,
 }
@@ -81,10 +95,15 @@ impl Default for EnabledSources {
             internet_archive: true,
             gallica: true,
             mdz: true,
+            e_rara: true,
             google_books: true,
             open_library: true,
             prdl: true,
             hathitrust: true,
+            hal: true,
+            openalex: true,
+            zenodo: true,
+            wikisource: true,
             europeana: true,
             dpla: true,
         }

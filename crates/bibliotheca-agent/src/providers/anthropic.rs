@@ -142,16 +142,13 @@ impl LlmProvider for AnthropicProvider {
             .json(&body)
             .send()
             .await
-            .map_err(|source| ProviderError::Http {
-                provider: self.provider_name().into(),
-                source,
-            })?;
+            .map_err(|source| ProviderError::http(self.provider_name(), source))?;
 
         let status = resp.status();
-        let text_body = resp.text().await.map_err(|source| ProviderError::Http {
-            provider: self.provider_name().into(),
-            source,
-        })?;
+        let text_body = resp
+            .text()
+            .await
+            .map_err(|source| ProviderError::http(self.provider_name(), source))?;
         if !status.is_success() {
             return Err(ProviderError::ApiStatus {
                 provider: self.provider_name().into(),
@@ -193,6 +190,7 @@ impl LlmProvider for AnthropicProvider {
                                 id,
                                 name,
                                 arguments: input,
+                                thought_signature: None,
                             });
                         }
                     }

@@ -5,7 +5,9 @@ pub mod downloader;
 pub mod models;
 pub mod sources;
 
-pub use aggregator::{build_http_client, deduplicate_and_rank, search_all};
+pub use aggregator::{
+    build_http_client, compute_relevance_score, deduplicate_and_rank, search_all, search_all_smart,
+};
 pub use downloader::{BatchDownloader, DownloadEvent, DownloadTask};
 pub use models::{
     AggregatedSearchResult, DownloadMode, Result, SearchCandidate, SearchOptions, SourceError,

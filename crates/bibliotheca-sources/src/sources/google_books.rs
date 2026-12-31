@@ -87,10 +87,20 @@ pub async fn search_with_base(
         .get(&url)
         .send()
         .await
-        .map_err(|source| SourceError::Http {
+        .map_err(|source| SourceError::http("Google Books", source))?;
+
+    if resp.status().as_u16() == 429 && api_key.is_none_or(|s| s.trim().is_empty()) {
+        return Err(SourceError::MissingApiKey(
+            "Google Books (cota anônima excedida — configure uma chave gratuita)".into(),
+        ));
+    }
+
+    if !resp.status().is_success() {
+        return Err(SourceError::Parse {
             source_name: "Google Books".into(),
-            source,
-        })?;
+            message: format!("Status HTTP {}", resp.status()),
+        });
+    }
 
     let payload: GbResponse = resp.json().await.map_err(|e| SourceError::Parse {
         source_name: "Google Books".into(),

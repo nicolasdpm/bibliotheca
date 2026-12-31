@@ -1,4 +1,7 @@
-//! Sandbox estrita de caminhos para o Agente IA (bloqueia traversal e acesso fora da biblioteca).
+//! Sandbox estrita de caminhos para o Agente IA.
+//! Bloqueia traversal (`..`), caminhos externos, symlinks (inclusive quebrados/dangling),
+//! caminhos drive-relative (`C:foo.pdf`), Alternate Data Streams (`foo:stream`) e nomes
+//! reservados do Windows.
 
 use std::path::{Component, Path, PathBuf};
 
@@ -19,6 +22,35 @@ pub struct SandboxGuard {
     root: PathBuf,
 }
 
+fn is_windows_reserved_name(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or(name).to_ascii_uppercase();
+    matches!(
+        stem.as_str(),
+        "CON"
+            | "PRN"
+            | "AUX"
+            | "NUL"
+            | "COM1"
+            | "COM2"
+            | "COM3"
+            | "COM4"
+            | "COM5"
+            | "COM6"
+            | "COM7"
+            | "COM8"
+            | "COM9"
+            | "LPT1"
+            | "LPT2"
+            | "LPT3"
+            | "LPT4"
+            | "LPT5"
+            | "LPT6"
+            | "LPT7"
+            | "LPT8"
+            | "LPT9"
+    )
+}
+
 impl SandboxGuard {
     pub fn new(library_root: &Path) -> std::io::Result<Self> {
         let canonical = if library_root.exists() {
@@ -34,15 +66,51 @@ impl SandboxGuard {
         &self.root
     }
 
-    /// Resolve um caminho relativo ou absoluto e garante que ele pertence à raiz da biblioteca.
+    /// Resolve um caminho relativo ou absoluto e garante que ele pertence à raiz da biblioteca,
+    /// sem atravessar symlinks nem usar truques de caminhos do Windows.
     pub fn resolve_inside(&self, requested: &str) -> Result<PathBuf, SandboxError> {
         let trimmed = requested.trim();
-        if trimmed.is_empty() {
-            return Err(SandboxError::InvalidPath("caminho vazio".into()));
+        if trimmed.is_empty() || trimmed.contains('\0') {
+            return Err(SandboxError::InvalidPath(
+                "caminho vazio ou inválido".into(),
+            ));
         }
+
         let req = Path::new(trimmed);
-        // Rejeita explicitamente segmentos '..' em caminhos relativos
-        if req.components().any(|c| matches!(c, Component::ParentDir)) {
+        let mut saw_prefix = false;
+        let mut saw_root = false;
+
+        for comp in req.components() {
+            match comp {
+                Component::ParentDir => {
+                    return Err(SandboxError::OutsideLibrary(trimmed.to_string()));
+                }
+                Component::Prefix(_) => {
+                    saw_prefix = true;
+                }
+                Component::RootDir => {
+                    saw_root = true;
+                }
+                Component::Normal(os_name) => {
+                    let s = os_name.to_string_lossy();
+                    // Rejeita Alternate Data Streams (ex.: "arquivo.pdf:stream") e nomes reservados Windows.
+                    if s.contains(':') {
+                        return Err(SandboxError::InvalidPath(format!(
+                            "stream/caractere proibido em '{s}'"
+                        )));
+                    }
+                    if s.ends_with('.') || s.ends_with(' ') || is_windows_reserved_name(&s) {
+                        return Err(SandboxError::InvalidPath(format!(
+                            "nome reservado ou inválido: '{s}'"
+                        )));
+                    }
+                }
+                Component::CurDir => {}
+            }
+        }
+
+        // No Windows, `C:foo.pdf` tem Prefix sem RootDir (drive-relative) e NÃO deve ser unido à raiz.
+        if saw_prefix && !saw_root {
             return Err(SandboxError::OutsideLibrary(trimmed.to_string()));
         }
 
@@ -52,33 +120,54 @@ impl SandboxGuard {
             self.root.join(req)
         };
 
-        // Canonicaliza se existir; se não existir, canonicaliza o pai existente e valida prefixo.
-        let resolved = if candidate.exists() {
-            candidate
-                .canonicalize()
-                .map_err(|e| SandboxError::InvalidPath(e.to_string()))?
-        } else {
-            let mut ancestor = candidate.as_path();
-            let mut suffix = Vec::new();
-            while !ancestor.exists() {
-                if let Some(name) = ancestor.file_name() {
-                    suffix.push(name.to_os_string());
-                } else {
+        // Percorre os ancestrais usando `symlink_metadata` (não segue links quebrados/dangling).
+        let mut probe = candidate.clone();
+        let mut suffix = Vec::new();
+        loop {
+            match std::fs::symlink_metadata(&probe) {
+                Ok(meta) => {
+                    if meta.file_type().is_symlink() {
+                        return Err(SandboxError::OutsideLibrary(format!(
+                            "symlink não permitido na sandbox: '{trimmed}'"
+                        )));
+                    }
                     break;
                 }
-                match ancestor.parent() {
-                    Some(p) => ancestor = p,
-                    None => break,
+                Err(_) => {
+                    if let Some(name) = probe.file_name() {
+                        suffix.push(name.to_os_string());
+                    } else {
+                        break;
+                    }
+                    if !probe.pop() {
+                        break;
+                    }
                 }
             }
-            let mut base = ancestor
-                .canonicalize()
-                .map_err(|e| SandboxError::InvalidPath(e.to_string()))?;
-            for seg in suffix.into_iter().rev() {
-                base.push(seg);
+        }
+
+        let mut resolved = probe
+            .canonicalize()
+            .map_err(|e| SandboxError::InvalidPath(e.to_string()))?;
+
+        // Verifica também que nenhum componente dentro do trecho existente entre root e probe é symlink.
+        if let Ok(rel) = resolved.strip_prefix(&self.root) {
+            let mut cur = self.root.clone();
+            for part in rel.components() {
+                cur.push(part);
+                if let Ok(m) = std::fs::symlink_metadata(&cur) {
+                    if m.file_type().is_symlink() {
+                        return Err(SandboxError::OutsideLibrary(format!(
+                            "symlink não permitido na sandbox: '{trimmed}'"
+                        )));
+                    }
+                }
             }
-            base
-        };
+        }
+
+        for seg in suffix.into_iter().rev() {
+            resolved.push(seg);
+        }
 
         if !resolved.starts_with(&self.root) {
             return Err(SandboxError::OutsideLibrary(trimmed.to_string()));
@@ -101,6 +190,11 @@ mod tests {
         assert!(guard.resolve_inside("Tomismo/Caetano.pdf").is_ok());
         assert!(guard.resolve_inside("../fora.pdf").is_err());
         assert!(guard.resolve_inside("Tomismo/../../fora.pdf").is_err());
+        assert!(guard.resolve_inside("arquivo.pdf:ads_stream").is_err());
+        assert!(guard.resolve_inside("CON.pdf").is_err());
+        assert!(guard.resolve_inside("NUL").is_err());
+        #[cfg(windows)]
+        assert!(guard.resolve_inside("C:evil.pdf").is_err());
         assert!(guard
             .resolve_inside(&outside.path().join("secreto.pdf").to_string_lossy())
             .is_err());

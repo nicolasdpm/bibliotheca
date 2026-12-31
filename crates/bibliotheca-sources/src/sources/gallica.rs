@@ -3,11 +3,15 @@
 use bibliotheca_core::volumes::extract_division_and_year;
 use quick_xml::events::Event;
 use quick_xml::Reader;
+use regex::Regex;
 use reqwest::Client;
+use std::sync::LazyLock;
 
 use crate::models::{DownloadMode, Result, SearchCandidate, SourceError, SourceKind};
 
 const DEFAULT_BASE: &str = "https://gallica.bnf.fr";
+static ARK_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"ark:/12148/[A-Za-z0-9]+").expect("regex ARK válida"));
 
 /// Busca obras digitalizadas na Gallica (Biblioteca Nacional da França) via SRU XML.
 pub async fn search(client: &Client, query: &str, limit: usize) -> Result<Vec<SearchCandidate>> {
@@ -20,42 +24,75 @@ pub async fn search_with_base(
     query: &str,
     limit: usize,
 ) -> Result<Vec<SearchCandidate>> {
+    let clamped = limit.clamp(1, 50);
     let cql = format!(
         "(gallica all \"{}\") and (dc.type all \"monographie\")",
         query.replace('"', "")
     );
     let url = format!(
-        "{}/SRU?operation=searchRetrieve&version=1.2&maximumRecords={limit}&query={}",
+        "{}/SRU?operation=searchRetrieve&version=1.2&maximumRecords={clamped}&query={}",
         base_url.trim_end_matches('/'),
         urlencoding::encode(&cql)
     );
 
-    let body = client
+    let resp = client
         .get(&url)
         .send()
         .await
-        .map_err(|source| SourceError::Http {
+        .map_err(|source| SourceError::http("Gallica BnF", source))?;
+
+    // Se o WAF da BnF retornar 403/429, degrada com elegância para link oficial de referência.
+    if resp.status().as_u16() == 403 || resp.status().as_u16() == 429 {
+        let trimmed = query.trim();
+        let search_url = format!(
+            "{}/accueil/en/content/accueil-en?mode=desktop&q={}",
+            base_url.trim_end_matches('/'),
+            urlencoding::encode(trimmed)
+        );
+        return Ok(vec![SearchCandidate {
+            source: SourceKind::Gallica,
+            source_id: format!("gallica:query:{}", urlencoding::encode(trimmed)),
+            title: format!(
+                "Consultar '{trimmed}' diretamente na Gallica BnF (limite temporário da API)"
+            ),
+            authors: vec![trimmed.to_string()],
+            year: None,
+            edition_or_place: Some("Gallica BnF (Referência)".into()),
+            language: Some("fr".into()),
+            page_count: None,
+            division: Default::default(),
+            download_mode: DownloadMode::ReferenciaCruzada,
+            pdf_url: None,
+            viewer_url: Some(search_url),
+            public_domain: true,
+            confidence_score: 0.45,
+            alternate_links: Vec::new(),
+        }]);
+    }
+
+    if !resp.status().is_success() {
+        return Err(SourceError::Parse {
             source_name: "Gallica BnF".into(),
-            source,
-        })?
+            message: format!("Status HTTP {}", resp.status()),
+        });
+    }
+
+    let body = resp
         .text()
         .await
-        .map_err(|source| SourceError::Http {
-            source_name: "Gallica BnF".into(),
-            source,
-        })?;
+        .map_err(|source| SourceError::http("Gallica BnF", source))?;
 
     Ok(parse_sru_xml(&body, base_url))
 }
 
-/// Faz parsing seguro do SRU Dublin Core (`oai_dc:dc`) da BnF.
+/// Faz parsing seguro do SRU Dublin Core (`oai_dc:dc`) da BnF com pilha de tags.
 pub fn parse_sru_xml(xml: &str, base_url: &str) -> Vec<SearchCandidate> {
     let mut reader = Reader::from_str(xml);
     reader.config_mut().trim_text(true);
 
     let mut results = Vec::new();
     let mut in_dc = false;
-    let mut current_tag = String::new();
+    let mut tag_stack: Vec<String> = Vec::new();
 
     let mut title = String::new();
     let mut authors = Vec::new();
@@ -66,11 +103,13 @@ pub fn parse_sru_xml(xml: &str, base_url: &str) -> Vec<SearchCandidate> {
 
     let mut buf = Vec::new();
     loop {
+        buf.clear();
         match reader.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
                 let local = local_name(e.name().as_ref());
                 if local == "dc" {
                     in_dc = true;
+                    tag_stack.clear();
                     title.clear();
                     authors.clear();
                     identifiers.clear();
@@ -78,35 +117,33 @@ pub fn parse_sru_xml(xml: &str, base_url: &str) -> Vec<SearchCandidate> {
                     lang = None;
                     publisher = None;
                 } else if in_dc {
-                    current_tag = local;
+                    tag_stack.push(local);
                 }
             }
-            Ok(Event::Text(t)) if in_dc && !current_tag.is_empty() => {
-                let text = t.unescape().map(|s| s.into_owned()).unwrap_or_default();
-                if text.is_empty() {
-                    continue;
-                }
-                match current_tag.as_str() {
-                    "title" if title.is_empty() => title = text,
-                    "creator" => authors.push(text),
-                    "identifier" => identifiers.push(text),
-                    "date" if date_str.is_empty() => date_str = text,
-                    "language" if lang.is_none() => lang = Some(text),
-                    "publisher" if publisher.is_none() => publisher = Some(text),
-                    _ => {}
+            Ok(Event::Text(t)) if in_dc => {
+                if let Some(current_tag) = tag_stack.last() {
+                    let text = t.unescape().map(|s| s.into_owned()).unwrap_or_default();
+                    if !text.is_empty() {
+                        match current_tag.as_str() {
+                            "title" if title.is_empty() => title = text,
+                            "creator" => authors.push(text),
+                            "identifier" => identifiers.push(text),
+                            "date" if date_str.is_empty() => date_str = text,
+                            "language" if lang.is_none() => lang = Some(text),
+                            "publisher" if publisher.is_none() => publisher = Some(text),
+                            _ => {}
+                        }
+                    }
                 }
             }
             Ok(Event::End(e)) => {
                 let local = local_name(e.name().as_ref());
                 if local == "dc" && in_dc {
                     in_dc = false;
+                    tag_stack.clear();
                     let ark = identifiers
                         .iter()
-                        .find(|i| i.contains("ark:/12148/"))
-                        .and_then(|i| {
-                            let idx = i.find("ark:/12148/")?;
-                            Some(i[idx..].trim_end_matches('/').to_string())
-                        });
+                        .find_map(|i| ARK_RE.find(i).map(|m| m.as_str().to_string()));
                     if let Some(ark_id) = ark {
                         let (division, title_year) = extract_division_and_year(&title);
                         let (_, d_year) = extract_division_and_year(&date_str);
@@ -135,15 +172,15 @@ pub fn parse_sru_xml(xml: &str, base_url: &str) -> Vec<SearchCandidate> {
                             alternate_links: Vec::new(),
                         });
                     }
-                    current_tag.clear();
-                } else if in_dc && local == current_tag {
-                    current_tag.clear();
+                } else if in_dc {
+                    if let Some(pos) = tag_stack.iter().rposition(|t| t == &local) {
+                        tag_stack.truncate(pos);
+                    }
                 }
             }
             Ok(Event::Eof) | Err(_) => break,
             _ => {}
         }
-        buf.clear();
     }
     results
 }

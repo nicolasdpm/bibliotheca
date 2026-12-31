@@ -136,23 +136,24 @@ works = ["De Deo Uno", "Variarum Disputationum"]
 
 ## O que já existe nesta versão
 
-- Catálogo onomástico com **251 autores** (PT/LA/EL/DE/FR/EN/IT/ES e genitivos latinos).
-- Busca paralela de **PDFs** em 6 ecossistemas: Internet Archive, Gallica (BnF), MDZ (BSB), Google Books (assistido), Open Library/PRDL/HathiTrust e Europeana/DPLA.
-- Fila de downloads com retomada HTTP `Range` e checagem automática de integridade.
+- Catálogo onomástico com **546 autores** (PT/LA/EL/DE/FR/EN/IT/ES, genitivos latinos, normalização fonética `æ`/`œ`/`ph`/`th`, tolerância a erro de digitação e busca reversa por título de obra).
+- Busca paralela inteligente de **PDFs** em **14 fontes**: Internet Archive, Gallica (BnF), MDZ (BSB via IA), e-rara (Suíça), Google Books (assistido), Open Library, PRDL, HathiTrust, HAL, OpenAlex, Zenodo, Wikisource (`la`/`pt`/`fr`/`en`), Europeana e DPLA.
+- Ranqueamento por relevância acadêmica, filtro automático de livros *borrow-only* (evita 401/403), deduplicação entre fontes e checagem de domínio público por ano.
+- Fila de downloads com retomada HTTP `Range`, recuperação de HTTP `416`, trava por destino e validação `%PDF-` + integridade antes de substituir arquivos existentes.
 - Visualizador PDF embutido (`hayro`) em Rust puro, com atalhos para folhas de rosto (págs. 1–15) e cálculo de palavras/página.
-- Reconhecimento de algarismos romanos, `Tomus` / `Volumen` / `Pars` / `Liber` e relatório de lacunas.
-- Renomeação e organização com *Dry-Run* e *Undo*.
+- Reconhecimento de algarismos romanos, `Tomus` / `Volumen` / `Pars` / `Liber` e relatório de lacunas agrupado por obra.
+- Renomeação e organização com *Dry-Run* e *Undo* (removendo pastas vazias criadas no lote).
 - Exportação em BibTeX, RIS, CSV e Markdown.
-- Agente IA opcional (Gemini, OpenAI-compatível e Anthropic) com visão opt-in de página.
+- Agente IA opcional (`gemini-3.5-flash-lite`, OpenAI-compatível e Anthropic) em sandbox reforçada (sem shell, sem exclusão, bloqueio de symlinks/SSRF, chave via header `x-goog-api-key`) e visão opt-in de página.
 
 ---
 
 ## Próximos passos
 
-- Aumentar o catálogo de autores (patrística oriental e ocidental, segunda escolástica ibérica, filosofia árabe e judaica, comentaristas gregos de Aristóteles, idealismo alemão e filosofia luso-brasileira).
-- Adicionar mais bibliotecas digitais abertas de PDFs (e-rara, Biblioteca Digital Hispánica, Biblioteca Nacional Digital, Persée, Digizeitschriften).
+- Continuar expandindo o catálogo de autores (mais comentaristas escolásticos, autores orientais e filosofia latino-americana).
+- Adicionar mais bibliotecas digitais abertas de PDFs (Biblioteca Digital Hispánica, Biblioteca Nacional Digital, Persée, Digizeitschriften).
 - Publicar binários prontos também para Linux e macOS.
-- Melhorar o reconhecimento de tomos/partes de *Opera Omnia* e a leitura de folhas de rosto.
+- Melhorar ainda mais a identificação de homônimos em acervos modernos e a leitura de folhas de rosto.
 - Ajustar interface e fluxos com base no retorno de quem usar.
 
 ---

@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use bibliotheca_agent::{
     build_llm_client, AgentEngine, AgentEvent, AgentRunOutcome, AnthropicProvider, ChatMessage,
-    GeminiProvider, OpenAiCompatProvider, PendingApproval, SandboxGuard, ToolContext,
+    GeminiProvider, OpenAiCompatProvider, PendingApproval, SandboxGuard, ToolCall, ToolContext,
 };
 use bibliotheca_core::{
     analyze_series_gaps, apply_organization_plan, audit_pdf, build_normalized_filename,
@@ -23,7 +23,7 @@ use bibliotheca_core::{
     KEY_OPENAI_COMPAT,
 };
 use bibliotheca_sources::{
-    build_http_client, search_all, AggregatedSearchResult, BatchDownloader, DownloadEvent,
+    build_http_client, search_all_smart, AggregatedSearchResult, BatchDownloader, DownloadEvent,
     DownloadMode, DownloadTask, SearchCandidate, SearchOptions, SourceKind,
 };
 use egui::{Margin, RichText, Rounding, Stroke};
@@ -76,6 +76,7 @@ struct BibliothecaApp {
     secrets: SecretStore,
     onomastics: OnomasticsEngine,
     taxonomy: TaxonomyRules,
+    downloader: BatchDownloader,
 
     active_view: ActiveView,
     status_line: String,
@@ -99,7 +100,7 @@ struct BibliothecaApp {
     agent_input: String,
     agent_running: bool,
     agent_log: Vec<AgentLogLine>,
-    pending_approval: Option<(PendingApproval, Vec<ChatMessage>)>,
+    pending_approval: Option<(PendingApproval, Vec<ChatMessage>, Vec<ToolCall>)>,
 
     // Biblioteca local & Inspetor
     library_search: String,
@@ -143,6 +144,9 @@ impl BibliothecaApp {
         let last_undo_batch = CatalogDb::open(&AppConfig::catalog_db_path())
             .ok()
             .and_then(|db| db.latest_active_undo_batch_id().ok().flatten());
+        let http_client = build_http_client(120);
+        let downloader =
+            BatchDownloader::new(http_client.clone(), config.max_concurrent_downloads, 1);
 
         Self {
             rt,
@@ -150,6 +154,7 @@ impl BibliothecaApp {
             secrets,
             onomastics,
             taxonomy,
+            downloader,
             active_view: ActiveView::Busca,
             status_line: "Pronto · Motor determinístico ativo (100% offline-ready, somente PDF)."
                 .into(),
@@ -175,7 +180,7 @@ impl BibliothecaApp {
             scanning_library: false,
             org_plan: None,
             last_undo_batch,
-            show_inspector: true,
+            show_inspector: false,
             inspector_audit: None,
             meta_title: String::new(),
             meta_author: String::new(),
@@ -232,6 +237,24 @@ impl BibliothecaApp {
             None => vec![q.clone()],
         };
 
+        self.selected_candidates.clear();
+        let mut expanded_for_search = self
+            .expanded
+            .clone()
+            .unwrap_or_else(|| self.onomastics.expand_query(&q));
+        if !queries.is_empty() {
+            expanded_for_search.search_queries = queries.clone();
+            expanded_for_search.international_queries.retain(|iq| {
+                !self
+                    .disabled_variants
+                    .iter()
+                    .any(|dv| iq.to_lowercase().contains(&dv.to_lowercase()))
+            });
+            if expanded_for_search.international_queries.is_empty() {
+                expanded_for_search.international_queries = queries;
+            }
+        }
+
         let mut sources = Vec::new();
         let es = &self.config.enabled_sources;
         if es.internet_archive {
@@ -242,6 +265,9 @@ impl BibliothecaApp {
         }
         if es.mdz {
             sources.push(SourceKind::Mdz);
+        }
+        if es.e_rara {
+            sources.push(SourceKind::ERara);
         }
         if es.google_books {
             sources.push(SourceKind::GoogleBooks);
@@ -254,6 +280,18 @@ impl BibliothecaApp {
         }
         if es.hathitrust {
             sources.push(SourceKind::HathiTrust);
+        }
+        if es.hal {
+            sources.push(SourceKind::Hal);
+        }
+        if es.openalex {
+            sources.push(SourceKind::OpenAlex);
+        }
+        if es.zenodo {
+            sources.push(SourceKind::Zenodo);
+        }
+        if es.wikisource {
+            sources.push(SourceKind::Wikisource);
         }
         if es.europeana {
             sources.push(SourceKind::Europeana);
@@ -276,9 +314,9 @@ impl BibliothecaApp {
                     Some(l)
                 }
             },
-            google_books_api_key: self.secrets.get(KEY_GOOGLE_BOOKS).ok().flatten(),
-            europeana_api_key: self.secrets.get(KEY_EUROPEANA).ok().flatten(),
-            dpla_api_key: self.secrets.get(KEY_DPLA).ok().flatten(),
+            google_books_api_key: resolve_gui_secret(&self.secrets, KEY_GOOGLE_BOOKS),
+            europeana_api_key: resolve_gui_secret(&self.secrets, KEY_EUROPEANA),
+            dpla_api_key: resolve_gui_secret(&self.secrets, KEY_DPLA),
         };
 
         self.searching = true;
@@ -286,7 +324,7 @@ impl BibliothecaApp {
         let tx = self.bg_tx.clone();
         self.rt.spawn(async move {
             let client = build_http_client(25);
-            let res = search_all(&client, &q, &queries, &opts).await;
+            let res = search_all_smart(&client, &expanded_for_search, &opts).await;
             let _ = tx.send(BgMessage::SearchDone(Ok(res)));
         });
     }
@@ -335,11 +373,9 @@ impl BibliothecaApp {
             destination: dst,
             cancel,
         };
-        let max_conc = self.config.max_concurrent_downloads;
+        let dl = self.downloader.clone();
         let tx = self.bg_tx.clone();
         self.rt.spawn(async move {
-            let client = build_http_client(120);
-            let dl = BatchDownloader::new(client, max_conc, 1);
             let (ev_tx, mut ev_rx) = mpsc::unbounded_channel();
             let fwd_tx = tx.clone();
             tokio::spawn(async move {
@@ -438,15 +474,11 @@ impl BibliothecaApp {
         let cfg = self.config.clone();
         let onom = self.onomastics.clone();
         let tax = self.taxonomy.clone();
-        let key = self
-            .secrets
-            .get(cfg.ai_provider.secret_key_name())
-            .ok()
-            .flatten()
+        let key = resolve_gui_secret(&self.secrets, cfg.ai_provider.secret_key_name())
             .unwrap_or_default();
-        let gb_key = self.secrets.get(KEY_GOOGLE_BOOKS).ok().flatten();
-        let eu_key = self.secrets.get(KEY_EUROPEANA).ok().flatten();
-        let dpla_key = self.secrets.get(KEY_DPLA).ok().flatten();
+        let gb_key = resolve_gui_secret(&self.secrets, KEY_GOOGLE_BOOKS);
+        let eu_key = resolve_gui_secret(&self.secrets, KEY_EUROPEANA);
+        let dpla_key = resolve_gui_secret(&self.secrets, KEY_DPLA);
         let tx = self.bg_tx.clone();
 
         self.rt.spawn(async move {
@@ -501,7 +533,7 @@ impl BibliothecaApp {
     }
 
     fn resolve_agent_approval(&mut self, approved: bool) {
-        let Some((approval, messages)) = self.pending_approval.take() else {
+        let Some((approval, messages, remaining_tool_calls)) = self.pending_approval.take() else {
             return;
         };
         self.agent_running = true;
@@ -516,28 +548,35 @@ impl BibliothecaApp {
         let cfg = self.config.clone();
         let onom = self.onomastics.clone();
         let tax = self.taxonomy.clone();
-        let key = self
-            .secrets
-            .get(cfg.ai_provider.secret_key_name())
-            .ok()
-            .flatten()
+        let key = resolve_gui_secret(&self.secrets, cfg.ai_provider.secret_key_name())
             .unwrap_or_default();
+        let gb_key = resolve_gui_secret(&self.secrets, KEY_GOOGLE_BOOKS);
+        let eu_key = resolve_gui_secret(&self.secrets, KEY_EUROPEANA);
+        let dpla_key = resolve_gui_secret(&self.secrets, KEY_DPLA);
+        let dl = self.downloader.clone();
         let tx = self.bg_tx.clone();
 
         self.rt.spawn(async move {
             let Ok(sandbox) = SandboxGuard::new(&cfg.library_dir) else {
+                let _ = tx.send(BgMessage::AgentOutcome(AgentRunOutcome::Finished(
+                    "Não foi possível inicializar a sandbox da pasta da biblioteca.".into(),
+                )));
                 return;
             };
-            let http = build_http_client(30);
             let ctx = ToolContext {
                 sandbox,
                 onomastics: onom,
                 taxonomy: tax,
-                http_client: http.clone(),
-                downloader: BatchDownloader::new(http, cfg.max_concurrent_downloads, 1),
+                http_client: dl.client(),
+                downloader: dl,
                 catalog_db_path: AppConfig::catalog_db_path(),
                 vision_enabled: cfg.ai_vision_enabled,
-                search_options: SearchOptions::default(),
+                search_options: SearchOptions {
+                    google_books_api_key: gb_key,
+                    europeana_api_key: eu_key,
+                    dpla_api_key: dpla_key,
+                    ..Default::default()
+                },
             };
             let engine = AgentEngine::new(cfg.ai_auto_approve_in_library);
             let (ev_tx, mut ev_rx) = mpsc::unbounded_channel();
@@ -552,20 +591,44 @@ impl BibliothecaApp {
                 AiProviderKind::GoogleAiStudio => {
                     let p = GeminiProvider::new(llm_cli, &cfg.ai_base_url, &cfg.ai_model, key);
                     engine
-                        .resolve_approval(&p, &ctx, messages, approval, approved, Some(&ev_tx))
+                        .resolve_approval(
+                            &p,
+                            &ctx,
+                            messages,
+                            approval,
+                            remaining_tool_calls,
+                            approved,
+                            Some(&ev_tx),
+                        )
                         .await
                 }
                 AiProviderKind::OpenAiCompat => {
                     let p =
                         OpenAiCompatProvider::new(llm_cli, &cfg.ai_base_url, &cfg.ai_model, key);
                     engine
-                        .resolve_approval(&p, &ctx, messages, approval, approved, Some(&ev_tx))
+                        .resolve_approval(
+                            &p,
+                            &ctx,
+                            messages,
+                            approval,
+                            remaining_tool_calls,
+                            approved,
+                            Some(&ev_tx),
+                        )
                         .await
                 }
                 AiProviderKind::Anthropic => {
                     let p = AnthropicProvider::new(llm_cli, &cfg.ai_base_url, &cfg.ai_model, key);
                     engine
-                        .resolve_approval(&p, &ctx, messages, approval, approved, Some(&ev_tx))
+                        .resolve_approval(
+                            &p,
+                            &ctx,
+                            messages,
+                            approval,
+                            remaining_tool_calls,
+                            approved,
+                            Some(&ev_tx),
+                        )
                         .await
                 }
             };
@@ -605,10 +668,22 @@ impl BibliothecaApp {
                             .match_author(stem)
                             .map(|(e, _)| e.canonical.clone())
                             .unwrap_or_else(|| "Autor Desconhecido".into());
+                        let base_title = bibliotheca_core::onomastics::normalize_text(stem);
+                        let base_key = base_title
+                            .split(" t0")
+                            .next()
+                            .and_then(|h| h.split(" v0").next())
+                            .and_then(|h| h.split(" tom ").next())
+                            .unwrap_or(&base_title)
+                            .trim()
+                            .to_string();
                         entries.push(SeriesEntry {
-                            series_key: format!("local::{author}"),
+                            series_key: format!(
+                                "local::{}::{base_key}",
+                                bibliotheca_core::onomastics::normalize_text(&author)
+                            ),
                             author,
-                            work_title: stem.to_string(),
+                            work_title: base_key,
                             division: div,
                             label: stem.to_string(),
                         });
@@ -711,17 +786,31 @@ impl BibliothecaApp {
                 },
                 BgMessage::AgentOutcome(outcome) => {
                     self.agent_running = false;
-                    if let AgentRunOutcome::WaitingApproval { approval, messages } = outcome {
-                        self.pending_approval = Some((approval, messages));
+                    match outcome {
+                        AgentRunOutcome::WaitingApproval {
+                            approval,
+                            messages,
+                            remaining_tool_calls,
+                        } => {
+                            self.pending_approval =
+                                Some((approval, messages, remaining_tool_calls));
+                        }
+                        AgentRunOutcome::MaxStepsReached => {
+                            self.status_line = "Agente atingiu o limite máximo de etapas.".into();
+                        }
+                        AgentRunOutcome::Error(msg) => {
+                            self.status_line = format!("Erro do agente IA: {msg}");
+                        }
+                        AgentRunOutcome::Finished(_) => {}
                     }
                 }
                 BgMessage::ApiTestResult(name, res) => {
                     self.api_test_status = Some(match res {
                         Ok(reply) => format!(
-                            "✓ {name} respondeu: {}",
+                            "[OK] {name} respondeu: {}",
                             reply.chars().take(48).collect::<String>()
                         ),
-                        Err(e) => format!("✗ {name} falhou: {e}"),
+                        Err(e) => format!("[ERRO] {name} falhou: {e}"),
                     });
                 }
             }
@@ -888,8 +977,8 @@ impl BibliothecaApp {
         ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
             ui.add_space(6.0);
             let theme_lbl = match self.config.theme {
-                AppTheme::DarkZed => "Tema: Dark Grafite → Light",
-                AppTheme::LightPapel => "Tema: Light Papel → Dark",
+                AppTheme::DarkZed => "Alternar tema: Dark -> Light",
+                AppTheme::LightPapel => "Alternar tema: Light -> Dark",
             };
             if ui.button(theme_lbl).clicked() {
                 self.config.theme = match self.config.theme {
@@ -911,34 +1000,51 @@ impl BibliothecaApp {
         ui.heading("Busca Multi-Acervo (somente PDF)");
         ui.add_space(4.0);
 
-        ui.horizontal(|ui| {
-            let te = ui.add(
-                egui::TextEdit::singleline(&mut self.query_input)
-                    .hint_text("Ex.: Caetano, Francisco Zumel, Ficino De Religione, Proclo...")
-                    .desired_width((ui.available_width() - 190.0).max(200.0)),
-            );
-            if te.changed() {
-                self.refresh_expansion();
-            }
-            let enter = te.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            if primary_button(
-                ui,
-                pal,
-                if self.searching {
-                    "Buscando..."
+        // Barra superior: botões fixos à direita (altura explícita para não esticar verticalmente!)
+        let mut do_search = false;
+        let bar_w = ui.available_width().max(240.0);
+        ui.allocate_ui_with_layout(
+            egui::vec2(bar_w, 28.0),
+            egui::Layout::right_to_left(egui::Align::Center),
+            |ui| {
+                let insp_lbl = if self.show_inspector {
+                    "Fechar Inspetor"
                 } else {
-                    "Buscar PDFs"
-                },
-            )
-            .clicked()
-                || enter
-            {
-                self.start_search();
-            }
-            if ui.button("Inspetor").clicked() {
-                self.show_inspector = !self.show_inspector;
-            }
-        });
+                    "Inspetor"
+                };
+                if ui.button(insp_lbl).clicked() {
+                    self.show_inspector = !self.show_inspector;
+                }
+                if primary_button(
+                    ui,
+                    pal,
+                    if self.searching {
+                        "Buscando..."
+                    } else {
+                        "Buscar PDFs"
+                    },
+                )
+                .clicked()
+                {
+                    do_search = true;
+                }
+                let te_w = ui.available_width().max(120.0);
+                let te = ui.add_sized(
+                    [te_w, 26.0],
+                    egui::TextEdit::singleline(&mut self.query_input)
+                        .hint_text("Ex.: Caetano, Francisco Zumel, Ficino, Proclo..."),
+                );
+                if te.changed() {
+                    self.refresh_expansion();
+                }
+                if te.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    do_search = true;
+                }
+            },
+        );
+        if do_search {
+            self.start_search();
+        }
 
         // Chips editáveis de expansão onomástica
         if let Some(ref ex) = self.expanded {
@@ -991,7 +1097,7 @@ impl BibliothecaApp {
                     .hint_text("min")
                     .desired_width(50.0),
             );
-            ui.label("–");
+            ui.label("-");
             ui.add(
                 egui::TextEdit::singleline(&mut self.filter_year_max)
                     .hint_text("máx")
@@ -1001,8 +1107,14 @@ impl BibliothecaApp {
 
         ui.separator();
 
-        // Barra de ações em lote
-        if let Some(ref res) = self.search_result.clone() {
+        // Barra de ações em lote (sem clonar a lista inteira a cada frame!)
+        let mut export_fmt: Option<&'static str> = None;
+        let mut batch_download = false;
+        let mut row_select_id: Option<String> = None;
+        let mut row_download_id: Option<String> = None;
+        let mut toggle_sel_id: Option<(String, bool)> = None;
+
+        if let Some(ref res) = self.search_result {
             ui.horizontal_wrapped(|ui| {
                 ui.label(
                     RichText::new(format!("{} resultado(s)", res.candidates.len()))
@@ -1014,94 +1126,73 @@ impl BibliothecaApp {
                     && primary_button(ui, pal, &format!("Baixar Selecionados ({sel_count})"))
                         .clicked()
                 {
-                    let to_dl: Vec<SearchCandidate> = res
-                        .candidates
-                        .iter()
-                        .filter(|c| {
-                            self.selected_candidates.contains(&c.source_id)
-                                && c.download_mode == DownloadMode::DiretoLote
-                        })
-                        .cloned()
-                        .collect();
-                    for c in &to_dl {
-                        self.enqueue_candidate_download(c);
-                    }
-                    self.active_view = ActiveView::Downloads;
+                    batch_download = true;
                 }
                 if ui.button("Exportar .bib").clicked() {
-                    self.export_candidates("bib");
+                    export_fmt = Some("bib");
                 }
                 if ui.button(".ris").clicked() {
-                    self.export_candidates("ris");
+                    export_fmt = Some("ris");
                 }
                 if ui.button(".csv").clicked() {
-                    self.export_candidates("csv");
+                    export_fmt = Some("csv");
                 }
                 if ui.button(".md").clicked() {
-                    self.export_candidates("md");
+                    export_fmt = Some("md");
                 }
             });
 
-            // Status das fontes
+            // Status das fontes com tooltip detalhado
             ui.horizontal_wrapped(|ui| {
                 for st in &res.source_statuses {
                     let fg = if st.ok { pal.status_ok } else { pal.text_muted };
-                    badge(
-                        ui,
-                        &format!("{} ({})", st.source.short_code(), st.count),
-                        fg,
-                        pal.bg_surface,
-                    );
+                    let resp = ui
+                        .scope(|ui| {
+                            badge(
+                                ui,
+                                &format!("{} ({})", st.source.short_code(), st.count),
+                                fg,
+                                pal.bg_surface,
+                            );
+                        })
+                        .response;
+                    if let Some(ref msg) = st.message {
+                        resp.on_hover_text(msg);
+                    }
                 }
             });
 
             ui.add_space(4.0);
 
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                for cand in &res.candidates {
-                    let is_sel = self.selected_candidates.contains(&cand.source_id);
-                    let is_active =
-                        self.selected_candidate_id.as_deref() == Some(cand.source_id.as_str());
-                    egui::Frame::none()
-                        .fill(if is_active {
-                            pal.bg_hover
-                        } else {
-                            pal.bg_panel
-                        })
-                        .stroke(Stroke::new(1.0_f32, pal.border_hairline))
-                        .rounding(Rounding::same(4.0))
-                        .inner_margin(Margin::symmetric(8.0, 6.0))
-                        .show(ui, |ui| {
-                            ui.horizontal(|ui| {
-                                let mut chk = is_sel;
-                                if cand.download_mode == DownloadMode::DiretoLote
-                                    && ui.checkbox(&mut chk, "").changed()
-                                {
-                                    if chk {
-                                        self.selected_candidates.insert(cand.source_id.clone());
-                                    } else {
-                                        self.selected_candidates.remove(&cand.source_id);
-                                    }
-                                }
-                                let (m_fg, m_bg) = match cand.download_mode {
-                                    DownloadMode::DiretoLote => {
-                                        (pal.status_ok, pal.status_ok.gamma_multiply(0.14))
-                                    }
-                                    DownloadMode::AssistidoNavegador => {
-                                        (pal.status_warn, pal.status_warn.gamma_multiply(0.14))
-                                    }
-                                    DownloadMode::ReferenciaCruzada => {
-                                        (pal.accent_link, pal.accent_link.gamma_multiply(0.14))
-                                    }
-                                };
-                                badge(ui, cand.download_mode.label_pt(), m_fg, m_bg);
-                                badge(
-                                    ui,
-                                    cand.source.short_code(),
-                                    pal.text_secondary,
-                                    pal.bg_surface,
-                                );
-
+            egui::ScrollArea::vertical()
+                .id_salt("search_results_scroll")
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    let row_w = (ui.available_width() - 6.0).max(200.0);
+                    for cand in &res.candidates {
+                        let is_sel = self.selected_candidates.contains(&cand.source_id);
+                        let is_active =
+                            self.selected_candidate_id.as_deref() == Some(cand.source_id.as_str());
+                        egui::Frame::none()
+                            .fill(if is_active {
+                                pal.bg_hover
+                            } else {
+                                pal.bg_panel
+                            })
+                            .stroke(Stroke::new(
+                                1.0_f32,
+                                if is_active {
+                                    pal.accent_primary
+                                } else {
+                                    pal.border_hairline
+                                },
+                            ))
+                            .rounding(Rounding::same(4.0))
+                            .inner_margin(Margin::symmetric(8.0, 5.0))
+                            .show(ui, |ui| {
+                                let inner_w = (row_w - 18.0).max(160.0);
+                                ui.set_min_width(inner_w);
+                                ui.set_max_width(inner_w);
                                 let yr = cand
                                     .year
                                     .map(|y| y.to_string())
@@ -1116,38 +1207,137 @@ impl BibliothecaApp {
                                     cand.primary_author(),
                                     cand.title
                                 );
-                                if ui
-                                    .link(RichText::new(line).color(pal.text_primary))
-                                    .clicked()
-                                {
-                                    self.selected_candidate_id = Some(cand.source_id.clone());
-                                }
 
-                                ui.with_layout(
+                                // 1) Linha fixa (24px): ação fixa à direita + conteúdo truncado à esquerda
+                                ui.allocate_ui_with_layout(
+                                    egui::vec2(inner_w, 24.0),
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
                                         if cand.download_mode == DownloadMode::DiretoLote
                                             && cand.pdf_url.is_some()
                                         {
                                             if ui.button("Baixar PDF").clicked() {
-                                                self.enqueue_candidate_download(cand);
+                                                row_download_id = Some(cand.source_id.clone());
                                             }
                                         } else if let Some(ref vurl) = cand.viewer_url {
                                             ui.hyperlink_to("Abrir página", vurl);
                                         }
+
+                                        let left_w = ui.available_width().max(80.0);
+                                        ui.allocate_ui_with_layout(
+                                            egui::vec2(left_w, 24.0),
+                                            egui::Layout::left_to_right(egui::Align::Center),
+                                            |ui| {
+                                                let mut chk = is_sel;
+                                                if cand.download_mode == DownloadMode::DiretoLote
+                                                    && ui.checkbox(&mut chk, "").changed()
+                                                {
+                                                    toggle_sel_id =
+                                                        Some((cand.source_id.clone(), chk));
+                                                }
+                                                let (m_fg, m_bg) = match cand.download_mode {
+                                                    DownloadMode::DiretoLote => (
+                                                        pal.status_ok,
+                                                        pal.status_ok.gamma_multiply(0.14),
+                                                    ),
+                                                    DownloadMode::AssistidoNavegador => (
+                                                        pal.status_warn,
+                                                        pal.status_warn.gamma_multiply(0.14),
+                                                    ),
+                                                    DownloadMode::ReferenciaCruzada => (
+                                                        pal.accent_link,
+                                                        pal.accent_link.gamma_multiply(0.14),
+                                                    ),
+                                                };
+                                                badge(
+                                                    ui,
+                                                    cand.download_mode.label_pt(),
+                                                    m_fg,
+                                                    m_bg,
+                                                );
+                                                badge(
+                                                    ui,
+                                                    cand.source.short_code(),
+                                                    pal.text_secondary,
+                                                    pal.bg_surface,
+                                                );
+                                                let lbl_resp = ui
+                                                    .add(
+                                                        egui::Label::new(
+                                                            RichText::new(&line)
+                                                                .color(pal.text_primary),
+                                                        )
+                                                        .truncate()
+                                                        .sense(egui::Sense::click()),
+                                                    )
+                                                    .on_hover_text(&line);
+                                                if lbl_resp.clicked() {
+                                                    row_select_id = Some(cand.source_id.clone());
+                                                }
+                                            },
+                                        );
                                     },
                                 );
                             });
-                        });
-                    ui.add_space(3.0);
-                }
-            });
+                        ui.add_space(3.0);
+                    }
+                });
         } else {
             ui.add_space(28.0);
-            ui.label(
-                RichText::new("Digite um autor ou obra acima. Exemplos: 'Caetano', 'Francisco Zumel', 'Marsilio Ficino', 'Proclo'.")
+            ui.add(
+                egui::Label::new(
+                    RichText::new(
+                        "Digite um autor ou obra acima. Exemplos: 'Caetano', 'Francisco Zumel', 'Marsilio Ficino', 'Proclo'.",
+                    )
                     .color(pal.text_muted),
+                )
+                .wrap(),
             );
+        }
+
+        // Aplica ações fora do borrow de `self.search_result`
+        if let Some((sid, add)) = toggle_sel_id {
+            if add {
+                self.selected_candidates.insert(sid);
+            } else {
+                self.selected_candidates.remove(&sid);
+            }
+        }
+        if let Some(sid) = row_select_id {
+            self.selected_candidate_id = Some(sid);
+            self.show_inspector = true;
+        }
+        if let Some(sid) = row_download_id {
+            let found = self
+                .search_result
+                .as_ref()
+                .and_then(|r| r.candidates.iter().find(|c| c.source_id == sid).cloned());
+            if let Some(c) = found {
+                self.enqueue_candidate_download(&c);
+            }
+        }
+        if batch_download {
+            let to_dl: Vec<SearchCandidate> = self
+                .search_result
+                .as_ref()
+                .map(|r| {
+                    r.candidates
+                        .iter()
+                        .filter(|c| {
+                            self.selected_candidates.contains(&c.source_id)
+                                && c.download_mode == DownloadMode::DiretoLote
+                        })
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default();
+            for c in &to_dl {
+                self.enqueue_candidate_download(c);
+            }
+            self.active_view = ActiveView::Downloads;
+        }
+        if let Some(fmt) = export_fmt {
+            self.export_candidates(fmt);
         }
     }
 
@@ -1172,28 +1362,34 @@ impl BibliothecaApp {
         ui.separator();
 
         // Cartão de aprovação de 1 clique (estilo Codex)
-        if let Some((approval, _)) = self.pending_approval.clone() {
+        if let Some((approval, _, _)) = self.pending_approval.clone() {
+            let cw = (ui.available_width() - 6.0).max(200.0);
             egui::Frame::none()
                 .fill(pal.bg_surface)
                 .stroke(Stroke::new(1.0_f32, pal.accent_primary))
                 .rounding(Rounding::same(6.0))
                 .inner_margin(Margin::same(12.0))
                 .show(ui, |ui| {
+                    ui.set_min_width((cw - 24.0).max(160.0));
+                    ui.set_max_width((cw - 24.0).max(160.0));
                     ui.label(
                         RichText::new("APROVAÇÃO NECESSÁRIA (AÇÃO DE ESCRITA)")
                             .strong()
                             .color(pal.accent_primary)
                             .size(11.5),
                     );
-                    ui.label(&approval.human_summary);
-                    ui.label(
-                        RichText::new(approval.tool_call.arguments.to_string())
-                            .monospace()
-                            .size(11.0)
-                            .color(pal.text_secondary),
+                    ui.add(egui::Label::new(&approval.human_summary).wrap());
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(approval.tool_call.arguments.to_string())
+                                .monospace()
+                                .size(11.0)
+                                .color(pal.text_secondary),
+                        )
+                        .wrap(),
                     );
                     ui.add_space(6.0);
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         if primary_button(ui, pal, "Aprovar e Executar").clicked() {
                             self.resolve_agent_approval(true);
                         }
@@ -1207,8 +1403,10 @@ impl BibliothecaApp {
 
         egui::ScrollArea::vertical()
             .id_salt("agent_log_scroll")
-            .max_height((ui.available_height() - 80.0).max(120.0))
+            .auto_shrink([false, false])
+            .max_height((ui.available_height() - 60.0).max(120.0))
             .show(ui, |ui| {
+                let row_w = (ui.available_width() - 6.0).max(200.0);
                 for line in &self.agent_log {
                     let (prefix, color) = match line.kind {
                         "user" => ("VOCÊ", pal.accent_primary),
@@ -1228,37 +1426,48 @@ impl BibliothecaApp {
                         .rounding(Rounding::same(4.0))
                         .inner_margin(Margin::symmetric(8.0, 5.0))
                         .show(ui, |ui| {
+                            ui.set_min_width((row_w - 18.0).max(160.0));
+                            ui.set_max_width((row_w - 18.0).max(160.0));
                             ui.label(RichText::new(prefix).monospace().size(10.5).color(color));
-                            ui.label(RichText::new(&line.text).color(pal.text_primary));
+                            ui.add(
+                                egui::Label::new(RichText::new(&line.text).color(pal.text_primary))
+                                    .wrap(),
+                            );
                         });
                     ui.add_space(4.0);
                 }
             });
 
         ui.separator();
-        ui.horizontal(|ui| {
-            let te = ui.add(
-                egui::TextEdit::singleline(&mut self.agent_input)
-                    .hint_text("Peça uma curadoria, busca multi-acervo ou plano de organização...")
-                    .desired_width((ui.available_width() - 110.0).max(180.0)),
-            );
-            let enter = te.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            if primary_button(
-                ui,
-                pal,
+        let mut send_now = false;
+        let input_w = ui.available_width().max(220.0);
+        ui.allocate_ui_with_layout(
+            egui::vec2(input_w, 28.0),
+            egui::Layout::right_to_left(egui::Align::Center),
+            |ui| {
                 if self.agent_running {
-                    "Executando..."
-                } else {
-                    "Enviar"
-                },
-            )
-            .clicked()
-                || enter
-            {
-                let p = std::mem::take(&mut self.agent_input);
-                self.send_agent_prompt(p);
-            }
-        });
+                    ui.add_enabled(false, egui::Button::new("Executando..."));
+                } else if primary_button(ui, pal, "Enviar").clicked() {
+                    send_now = true;
+                }
+                let te_w = ui.available_width().max(120.0);
+                let te = ui.add_sized(
+                    [te_w, 26.0],
+                    egui::TextEdit::singleline(&mut self.agent_input)
+                        .hint_text("Peça uma curadoria, busca multi-acervo ou organização..."),
+                );
+                if !self.agent_running
+                    && te.lost_focus()
+                    && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                {
+                    send_now = true;
+                }
+            },
+        );
+        if send_now && !self.agent_running {
+            let p = std::mem::take(&mut self.agent_input);
+            self.send_agent_prompt(p);
+        }
     }
 
     fn render_library_view(&mut self, ui: &mut egui::Ui, pal: Palette) {
@@ -1343,12 +1552,15 @@ impl BibliothecaApp {
         ui.separator();
 
         if let Some(ref plan) = self.org_plan {
+            let pw = (ui.available_width() - 6.0).max(200.0);
             egui::Frame::none()
                 .fill(pal.bg_surface)
                 .stroke(Stroke::new(1.0_f32, pal.accent_primary))
                 .rounding(Rounding::same(6.0))
                 .inner_margin(Margin::same(10.0))
                 .show(ui, |ui| {
+                    ui.set_min_width((pw - 22.0).max(160.0));
+                    ui.set_max_width((pw - 22.0).max(160.0));
                     ui.label(
                         RichText::new(format!(
                             "Pré-visualização Dry-Run: {} mov., {} conflito(s)",
@@ -1363,68 +1575,53 @@ impl BibliothecaApp {
                         .filter(|o| !o.already_organized)
                         .take(12)
                     {
-                        ui.label(
-                            RichText::new(format!(
-                                "{}  →  {}",
-                                op.src_path
-                                    .file_name()
-                                    .unwrap_or_default()
-                                    .to_string_lossy(),
-                                op.dst_path.display()
-                            ))
-                            .monospace()
-                            .size(11.0),
+                        let line = format!(
+                            "{} -> {}",
+                            op.src_path
+                                .file_name()
+                                .unwrap_or_default()
+                                .to_string_lossy(),
+                            op.dst_path.display()
                         );
+                        ui.add(
+                            egui::Label::new(RichText::new(&line).monospace().size(11.0))
+                                .truncate(),
+                        )
+                        .on_hover_text(&line);
                     }
                 });
             ui.add_space(6.0);
         }
 
         let needle = self.library_search.trim().to_ascii_lowercase();
-        let filtered: Vec<(PathBuf, PdfAuditReport, String)> = self
-            .library_items
-            .iter()
-            .filter(|(p, _, s)| {
-                needle.is_empty()
-                    || p.to_string_lossy().to_ascii_lowercase().contains(&needle)
-                    || s.to_ascii_lowercase().contains(&needle)
-            })
-            .cloned()
-            .collect();
+        let mut open_path: Option<PathBuf> = None;
 
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            for (path, audit, school) in filtered {
-                egui::Frame::none()
-                    .fill(pal.bg_panel)
-                    .stroke(Stroke::new(1.0_f32, pal.border_hairline))
-                    .rounding(Rounding::same(4.0))
-                    .inner_margin(Margin::symmetric(8.0, 5.0))
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            let (fg, bg) = match audit.classification {
-                                PdfClassification::IntegroComTexto => {
-                                    (pal.status_ok, pal.status_ok.gamma_multiply(0.14))
-                                }
-                                PdfClassification::EscaneadoSemTexto => {
-                                    (pal.status_warn, pal.status_warn.gamma_multiply(0.14))
-                                }
-                                PdfClassification::SuspeitoStub => {
-                                    (pal.status_warn, pal.status_warn.gamma_multiply(0.14))
-                                }
-                                PdfClassification::Corrompido => {
-                                    (pal.status_err, pal.status_err.gamma_multiply(0.14))
-                                }
-                            };
-                            badge(ui, audit.classification.label_pt(), fg, bg);
-                            badge(ui, &school, pal.text_secondary, pal.bg_surface);
-                            let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("pdf");
-                            if ui
-                                .link(RichText::new(name).color(pal.text_primary))
-                                .clicked()
-                            {
-                                self.open_in_inspector(&path);
-                            }
-                            ui.with_layout(
+        egui::ScrollArea::vertical()
+            .id_salt("library_items_scroll")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let row_w = (ui.available_width() - 6.0).max(200.0);
+                for (path, audit, school) in &self.library_items {
+                    if !needle.is_empty()
+                        && !path
+                            .to_string_lossy()
+                            .to_ascii_lowercase()
+                            .contains(&needle)
+                        && !school.to_ascii_lowercase().contains(&needle)
+                    {
+                        continue;
+                    }
+                    egui::Frame::none()
+                        .fill(pal.bg_panel)
+                        .stroke(Stroke::new(1.0_f32, pal.border_hairline))
+                        .rounding(Rounding::same(4.0))
+                        .inner_margin(Margin::symmetric(8.0, 5.0))
+                        .show(ui, |ui| {
+                            let inner_w = (row_w - 18.0).max(160.0);
+                            ui.set_min_width(inner_w);
+                            ui.set_max_width(inner_w);
+                            ui.allocate_ui_with_layout(
+                                egui::vec2(inner_w, 22.0),
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
                                     ui.label(
@@ -1436,13 +1633,59 @@ impl BibliothecaApp {
                                         .size(11.0)
                                         .color(pal.text_muted),
                                     );
+                                    let left_w = ui.available_width().max(80.0);
+                                    ui.allocate_ui_with_layout(
+                                        egui::vec2(left_w, 22.0),
+                                        egui::Layout::left_to_right(egui::Align::Center),
+                                        |ui| {
+                                            let (fg, bg) = match audit.classification {
+                                                PdfClassification::IntegroComTexto => (
+                                                    pal.status_ok,
+                                                    pal.status_ok.gamma_multiply(0.14),
+                                                ),
+                                                PdfClassification::EscaneadoSemTexto => (
+                                                    pal.status_warn,
+                                                    pal.status_warn.gamma_multiply(0.14),
+                                                ),
+                                                PdfClassification::SuspeitoStub => (
+                                                    pal.status_warn,
+                                                    pal.status_warn.gamma_multiply(0.14),
+                                                ),
+                                                PdfClassification::Corrompido => (
+                                                    pal.status_err,
+                                                    pal.status_err.gamma_multiply(0.14),
+                                                ),
+                                            };
+                                            badge(ui, audit.classification.label_pt(), fg, bg);
+                                            badge(ui, school, pal.text_secondary, pal.bg_surface);
+                                            let name = path
+                                                .file_name()
+                                                .and_then(|s| s.to_str())
+                                                .unwrap_or("pdf");
+                                            if ui
+                                                .add(
+                                                    egui::Label::new(
+                                                        RichText::new(name).color(pal.text_primary),
+                                                    )
+                                                    .truncate()
+                                                    .sense(egui::Sense::click()),
+                                                )
+                                                .on_hover_text(path.to_string_lossy().as_ref())
+                                                .clicked()
+                                            {
+                                                open_path = Some(path.clone());
+                                            }
+                                        },
+                                    );
                                 },
                             );
                         });
-                    });
-                ui.add_space(3.0);
-            }
-        });
+                    ui.add_space(3.0);
+                }
+            });
+        if let Some(p) = open_path {
+            self.open_in_inspector(&p);
+        }
     }
 
     fn render_downloads_view(&mut self, ui: &mut egui::Ui, pal: Palette) {
@@ -1453,19 +1696,25 @@ impl BibliothecaApp {
             return;
         }
         let ids = self.download_order.clone();
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            for id in ids {
-                let mut open_path: Option<PathBuf> = None;
-                if let Some(item) = self.downloads.get_mut(&id) {
-                    egui::Frame::none()
-                        .fill(pal.bg_panel)
-                        .stroke(Stroke::new(1.0_f32, pal.border_hairline))
-                        .rounding(Rounding::same(4.0))
-                        .inner_margin(Margin::same(8.0))
-                        .show(ui, |ui| {
-                            ui.horizontal(|ui| {
-                                ui.label(RichText::new(&item.label).strong());
-                                ui.with_layout(
+        egui::ScrollArea::vertical()
+            .id_salt("downloads_scroll")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let row_w = (ui.available_width() - 6.0).max(200.0);
+                for id in ids {
+                    let mut open_path: Option<PathBuf> = None;
+                    if let Some(item) = self.downloads.get_mut(&id) {
+                        egui::Frame::none()
+                            .fill(pal.bg_panel)
+                            .stroke(Stroke::new(1.0_f32, pal.border_hairline))
+                            .rounding(Rounding::same(4.0))
+                            .inner_margin(Margin::same(8.0))
+                            .show(ui, |ui| {
+                                let inner_w = (row_w - 18.0).max(160.0);
+                                ui.set_min_width(inner_w);
+                                ui.set_max_width(inner_w);
+                                ui.allocate_ui_with_layout(
+                                    egui::vec2(inner_w, 24.0),
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
                                         if item.done {
@@ -1475,33 +1724,49 @@ impl BibliothecaApp {
                                         } else if !item.failed && ui.button("Cancelar").clicked() {
                                             item.cancel.store(true, Ordering::Relaxed);
                                         }
+                                        let left_w = ui.available_width().max(80.0);
+                                        ui.allocate_ui_with_layout(
+                                            egui::vec2(left_w, 24.0),
+                                            egui::Layout::left_to_right(egui::Align::Center),
+                                            |ui| {
+                                                ui.add(
+                                                    egui::Label::new(
+                                                        RichText::new(&item.label).strong(),
+                                                    )
+                                                    .truncate(),
+                                                )
+                                                .on_hover_text(&item.label);
+                                            },
+                                        );
                                     },
                                 );
+                                let progress = item
+                                    .total
+                                    .filter(|&t| t > 0)
+                                    .map(|t| (item.downloaded as f32 / t as f32).clamp(0.0, 1.0))
+                                    .unwrap_or(if item.done { 1.0 } else { 0.0 });
+                                ui.add(egui::ProgressBar::new(progress).desired_height(6.0));
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(format!(
+                                            "{} · {:.2} MB",
+                                            item.status,
+                                            item.downloaded as f64 / 1024.0 / 1024.0
+                                        ))
+                                        .monospace()
+                                        .size(11.0)
+                                        .color(pal.text_secondary),
+                                    )
+                                    .wrap(),
+                                );
                             });
-                            let progress = item
-                                .total
-                                .filter(|&t| t > 0)
-                                .map(|t| (item.downloaded as f32 / t as f32).clamp(0.0, 1.0))
-                                .unwrap_or(if item.done { 1.0 } else { 0.0 });
-                            ui.add(egui::ProgressBar::new(progress).desired_height(6.0));
-                            ui.label(
-                                RichText::new(format!(
-                                    "{} · {:.2} MB",
-                                    item.status,
-                                    item.downloaded as f64 / 1024.0 / 1024.0
-                                ))
-                                .monospace()
-                                .size(11.0)
-                                .color(pal.text_secondary),
-                            );
-                        });
-                    ui.add_space(4.0);
+                        ui.add_space(4.0);
+                    }
+                    if let Some(p) = open_path {
+                        self.open_in_inspector(&p);
+                    }
                 }
-                if let Some(p) = open_path {
-                    self.open_in_inspector(&p);
-                }
-            }
-        });
+            });
     }
 
     fn render_gaps_view(&mut self, ui: &mut egui::Ui, pal: Palette) {
@@ -1516,37 +1781,54 @@ impl BibliothecaApp {
             ui.label(RichText::new("Nenhuma série multivolume com lacunas detectadas ainda. Execute uma busca ou escaneie a biblioteca.").color(pal.text_muted));
             return;
         }
-        for (heading, list) in [
-            ("Da última busca", search_gaps),
-            ("Da biblioteca local", self.local_gaps.as_slice()),
-        ] {
-            if list.is_empty() {
-                continue;
-            }
-            ui.label(RichText::new(heading).strong().color(pal.accent_primary));
-            for g in list {
-                egui::Frame::none()
-                    .fill(pal.bg_panel)
-                    .stroke(Stroke::new(1.0_f32, pal.border_hairline))
-                    .rounding(Rounding::same(4.0))
-                    .inner_margin(Margin::same(8.0))
-                    .show(ui, |ui| {
-                        ui.label(
-                            RichText::new(format!("{} — {}", g.author, g.work_title)).strong(),
-                        );
-                        ui.label(
-                            RichText::new(format!(
-                                "Presentes: {:?} | Faltantes: {:?} | Duplicados: {:?}",
-                                g.present_numbers, g.missing_numbers, g.duplicate_numbers
-                            ))
-                            .monospace()
-                            .size(11.5)
-                            .color(pal.text_secondary),
-                        );
-                    });
-                ui.add_space(4.0);
-            }
-        }
+        egui::ScrollArea::vertical()
+            .id_salt("gaps_scroll")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let row_w = (ui.available_width() - 6.0).max(200.0);
+                for (heading, list) in [
+                    ("Da última busca", search_gaps),
+                    ("Da biblioteca local", self.local_gaps.as_slice()),
+                ] {
+                    if list.is_empty() {
+                        continue;
+                    }
+                    ui.label(RichText::new(heading).strong().color(pal.accent_primary));
+                    for g in list {
+                        egui::Frame::none()
+                            .fill(pal.bg_panel)
+                            .stroke(Stroke::new(1.0_f32, pal.border_hairline))
+                            .rounding(Rounding::same(4.0))
+                            .inner_margin(Margin::same(8.0))
+                            .show(ui, |ui| {
+                                ui.set_min_width((row_w - 18.0).max(160.0));
+                                ui.set_max_width((row_w - 18.0).max(160.0));
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(format!("{} — {}", g.author, g.work_title))
+                                            .strong(),
+                                    )
+                                    .wrap(),
+                                );
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(format!(
+                                            "Presentes: {:?} | Faltantes: {:?} | Duplicados: {:?}",
+                                            g.present_numbers,
+                                            g.missing_numbers,
+                                            g.duplicate_numbers
+                                        ))
+                                        .monospace()
+                                        .size(11.5)
+                                        .color(pal.text_secondary),
+                                    )
+                                    .wrap(),
+                                );
+                            });
+                        ui.add_space(4.0);
+                    }
+                }
+            });
     }
 
     fn render_settings_view(&mut self, ui: &mut egui::Ui, pal: Palette) {
@@ -1555,14 +1837,45 @@ impl BibliothecaApp {
         egui::ScrollArea::vertical().show(ui, |ui| {
             ui.label(RichText::new("Biblioteca Local").strong());
             let mut dir_str = self.config.library_dir.to_string_lossy().into_owned();
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut dir_str).desired_width(360.0));
-                if ui.button("Escolher pasta...").clicked() {
-                    if let Some(chosen) = rfd::FileDialog::new().pick_folder() {
-                        self.config.library_dir = chosen;
-                        let _ = self.config.save();
+            let dir_row_w = ui.available_width().max(220.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(dir_row_w, 26.0),
+                egui::Layout::right_to_left(egui::Align::Center),
+                |ui| {
+                    if ui.button("Escolher pasta...").clicked() {
+                        if let Some(chosen) = rfd::FileDialog::new().pick_folder() {
+                            self.config.library_dir = chosen;
+                            if let Err(e) = self.config.save() {
+                                self.status_line = format!("Erro ao salvar config: {e}");
+                            }
+                        }
                     }
-                }
+                    let w = ui.available_width().max(120.0);
+                    ui.add_enabled(
+                        false,
+                        egui::TextEdit::singleline(&mut dir_str).desired_width(w),
+                    );
+                },
+            );
+
+            ui.add_space(8.0);
+            ui.label(RichText::new("Acervos PDF Habilitados (14 fontes)").strong());
+            ui.horizontal_wrapped(|ui| {
+                let es = &mut self.config.enabled_sources;
+                ui.checkbox(&mut es.internet_archive, "Internet Archive");
+                ui.checkbox(&mut es.gallica, "Gallica BnF");
+                ui.checkbox(&mut es.mdz, "MDZ Munique");
+                ui.checkbox(&mut es.e_rara, "e-rara (Suíça)");
+                ui.checkbox(&mut es.google_books, "Google Books");
+                ui.checkbox(&mut es.open_library, "Open Library");
+                ui.checkbox(&mut es.prdl, "PRDL");
+                ui.checkbox(&mut es.hathitrust, "HathiTrust");
+                ui.checkbox(&mut es.hal, "HAL");
+                ui.checkbox(&mut es.openalex, "OpenAlex");
+                ui.checkbox(&mut es.zenodo, "Zenodo");
+                ui.checkbox(&mut es.wikisource, "Wikisource");
+                ui.checkbox(&mut es.europeana, "Europeana");
+                ui.checkbox(&mut es.dpla, "DPLA");
             });
 
             ui.add_space(8.0);
@@ -1584,12 +1897,12 @@ impl BibliothecaApp {
                     }
                 }
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Modelo:");
-                ui.add(egui::TextEdit::singleline(&mut self.config.ai_model).desired_width(220.0));
+                ui.add(egui::TextEdit::singleline(&mut self.config.ai_model).desired_width(210.0));
                 ui.label("Base URL:");
                 ui.add(
-                    egui::TextEdit::singleline(&mut self.config.ai_base_url).desired_width(280.0),
+                    egui::TextEdit::singleline(&mut self.config.ai_base_url).desired_width(260.0),
                 );
             });
 
@@ -1607,8 +1920,8 @@ impl BibliothecaApp {
                 ("DPLA API", KEY_DPLA),
             ] {
                 let present = self.secrets.has_key(key_name);
-                ui.horizontal(|ui| {
-                    ui.label(format!("{label:28}"));
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(format!("{label:26}"));
                     badge(
                         ui,
                         if present {
@@ -1627,14 +1940,28 @@ impl BibliothecaApp {
                     ui.add(
                         egui::TextEdit::singleline(entry)
                             .password(true)
-                            .desired_width(190.0),
+                            .desired_width(160.0),
                     );
                     if ui.button("Salvar").clicked() && !entry.trim().is_empty() {
-                        let _ = self.secrets.set(key_name, entry.trim());
-                        entry.clear();
+                        match self.secrets.set(key_name, entry.trim()) {
+                            Ok(()) => {
+                                entry.clear();
+                                self.status_line = format!("Chave '{label}' salva no cofre.");
+                            }
+                            Err(e) => {
+                                self.status_line = format!("Erro ao salvar chave '{label}': {e}");
+                            }
+                        }
                     }
                     if present && ui.button("Remover").clicked() {
-                        let _ = self.secrets.delete(key_name);
+                        match self.secrets.delete(key_name) {
+                            Ok(()) => {
+                                self.status_line = format!("Chave '{label}' removida do cofre.");
+                            }
+                            Err(e) => {
+                                self.status_line = format!("Erro ao remover chave '{label}': {e}");
+                            }
+                        }
                     }
                 });
             }
@@ -1644,11 +1971,7 @@ impl BibliothecaApp {
                 .clicked()
             {
                 let cfg = self.config.clone();
-                let key = self
-                    .secrets
-                    .get(cfg.ai_provider.secret_key_name())
-                    .ok()
-                    .flatten()
+                let key = resolve_gui_secret(&self.secrets, cfg.ai_provider.secret_key_name())
                     .unwrap_or_default();
                 let tx = self.bg_tx.clone();
                 self.api_test_status = Some("Testando conexão...".into());
@@ -1684,64 +2007,200 @@ impl BibliothecaApp {
             }
             ui.add_space(10.0);
             if primary_button(ui, pal, "Salvar Preferências").clicked() {
-                let _ = self.config.save();
-                self.status_line = "Preferências salvas.".into();
+                match self.config.save() {
+                    Ok(()) => self.status_line = "Preferências salvas.".into(),
+                    Err(e) => self.status_line = format!("Erro ao salvar preferências: {e}"),
+                }
             }
         });
     }
 
     fn render_inspector(&mut self, ui: &mut egui::Ui, pal: Palette) {
-        ui.horizontal(|ui| {
-            ui.heading("Inspetor & PDF Viewer");
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("×").clicked() {
+        let max_w = ui.available_width().max(220.0);
+        ui.set_max_width(max_w);
+
+        ui.allocate_ui_with_layout(
+            egui::vec2(max_w, 24.0),
+            egui::Layout::right_to_left(egui::Align::Center),
+            |ui| {
+                if ui.button("X").on_hover_text("Fechar Inspetor").clicked() {
                     self.show_inspector = false;
                 }
-            });
-        });
+                let left_w = ui.available_width().max(100.0);
+                ui.allocate_ui_with_layout(
+                    egui::vec2(left_w, 24.0),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new("Inspetor & Detalhes").strong().size(15.0),
+                            )
+                            .truncate(),
+                        );
+                    },
+                );
+            },
+        );
         ui.separator();
 
+        // Seção de detalhes do resultado selecionado na busca (título inteiro com wrap!)
+        let mut download_cand: Option<SearchCandidate> = None;
+        if let (Some(sel_id), Some(res)) = (&self.selected_candidate_id, &self.search_result) {
+            if let Some(cand) = res.candidates.iter().find(|c| &c.source_id == sel_id) {
+                egui::CollapsingHeader::new("Resultado Selecionado")
+                    .default_open(true)
+                    .show(ui, |ui| {
+                        ui.set_max_width((max_w - 16.0).max(180.0));
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(&cand.title)
+                                    .strong()
+                                    .color(pal.text_primary),
+                            )
+                            .wrap(),
+                        );
+                        ui.add_space(4.0);
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(format!("Autor: {}", cand.authors.join("; ")))
+                                    .size(11.5)
+                                    .color(pal.text_secondary),
+                            )
+                            .wrap(),
+                        );
+                        let yr = cand
+                            .year
+                            .map(|y| y.to_string())
+                            .unwrap_or_else(|| "s.d.".into());
+                        let div = if cand.division.is_empty() {
+                            "—".into()
+                        } else {
+                            cand.division.format_code()
+                        };
+                        let lang = cand.language.as_deref().unwrap_or("—");
+                        let pages = cand
+                            .page_count
+                            .map(|p| format!("{p} p."))
+                            .unwrap_or_else(|| "—".into());
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(format!(
+                                    "Fonte: {} | Ano: {yr} | Div.: {div}\nIdioma: {lang} | Páginas: {pages} | Score: {:.2}",
+                                    cand.source.label_pt(),
+                                    cand.confidence_score
+                                ))
+                                .monospace()
+                                .size(11.0)
+                                .color(pal.text_muted),
+                            )
+                            .wrap(),
+                        );
+                        if let Some(ref ed) = cand.edition_or_place {
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(format!("Edição/Local: {ed}"))
+                                        .size(11.0)
+                                        .color(pal.text_secondary),
+                                )
+                                .wrap(),
+                            );
+                        }
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            if cand.download_mode == DownloadMode::DiretoLote
+                                && cand.pdf_url.is_some()
+                                && primary_button(ui, pal, "Baixar PDF").clicked()
+                            {
+                                download_cand = Some(cand.clone());
+                            }
+                            if let Some(ref vurl) = cand.viewer_url {
+                                ui.hyperlink_to("Abrir página", vurl);
+                            }
+                        });
+                        if !cand.alternate_links.is_empty() {
+                            ui.add_space(2.0);
+                            ui.label(
+                                RichText::new("Links alternativos:")
+                                    .size(11.0)
+                                    .color(pal.text_muted),
+                            );
+                            for alt in cand.alternate_links.iter().take(4) {
+                                ui.hyperlink_to(
+                                    RichText::new(alt).size(10.5).monospace(),
+                                    alt,
+                                );
+                            }
+                        }
+                    });
+                ui.separator();
+            }
+        }
+        if let Some(c) = download_cand {
+            self.enqueue_candidate_download(&c);
+        }
+
         if let Some(ref rep) = self.inspector_audit.clone() {
-            ui.label(
-                RichText::new(format!(
-                    "{} págs · {:.1} pal./pág. · {}",
-                    rep.page_count,
-                    rep.words_per_page,
-                    rep.classification.label_pt()
-                ))
-                .monospace()
-                .size(11.5)
-                .color(pal.text_secondary),
+            ui.add(
+                egui::Label::new(
+                    RichText::new(format!(
+                        "{} págs · {:.1} pal./pág. · {}",
+                        rep.page_count,
+                        rep.words_per_page,
+                        rep.classification.label_pt()
+                    ))
+                    .monospace()
+                    .size(11.5)
+                    .color(pal.text_secondary),
+                )
+                .wrap(),
             );
-            ui.label(
-                RichText::new(format!(
-                    "SHA-256: {}...",
-                    &rep.sha256[..rep.sha256.len().min(20)]
-                ))
-                .monospace()
-                .size(10.5)
-                .color(pal.text_muted),
+            ui.add(
+                egui::Label::new(
+                    RichText::new(format!(
+                        "SHA-256: {}...",
+                        &rep.sha256[..rep.sha256.len().min(20)]
+                    ))
+                    .monospace()
+                    .size(10.5)
+                    .color(pal.text_muted),
+                )
+                .truncate(),
             );
 
             egui::CollapsingHeader::new("Editar Metadados Info")
                 .default_open(false)
                 .show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.label("Título:");
-                        ui.text_edit_singleline(&mut self.meta_title);
-                    });
-                    ui.horizontal(|ui| {
-                        ui.label("Autor: ");
-                        ui.text_edit_singleline(&mut self.meta_author);
-                    });
-                    ui.horizontal(|ui| {
-                        ui.label("Tema:  ");
-                        ui.text_edit_singleline(&mut self.meta_subject);
-                    });
-                    ui.horizontal(|ui| {
-                        ui.label("Tags:  ");
-                        ui.text_edit_singleline(&mut self.meta_keywords);
-                    });
+                    let field_w = (max_w - 84.0).max(100.0);
+                    egui::Grid::new("meta_grid")
+                        .num_columns(2)
+                        .spacing([6.0, 4.0])
+                        .show(ui, |ui| {
+                            ui.label("Título:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.meta_title)
+                                    .desired_width(field_w),
+                            );
+                            ui.end_row();
+                            ui.label("Autor:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.meta_author)
+                                    .desired_width(field_w),
+                            );
+                            ui.end_row();
+                            ui.label("Tema:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.meta_subject)
+                                    .desired_width(field_w),
+                            );
+                            ui.end_row();
+                            ui.label("Tags:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.meta_keywords)
+                                    .desired_width(field_w),
+                            );
+                            ui.end_row();
+                        });
+                    ui.add_space(4.0);
                     if primary_button(ui, pal, "Gravar Metadados").clicked() {
                         match write_pdf_metadata(
                             &rep.path,
@@ -1800,21 +2259,42 @@ impl eframe::App for BibliothecaApp {
                     .inner_margin(Margin::symmetric(10.0, 3.0)),
             )
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(
-                        RichText::new(&self.status_line)
-                            .size(11.5)
-                            .color(pal.text_secondary),
-                    );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(
-                            RichText::new(self.config.library_dir.to_string_lossy().as_ref())
-                                .monospace()
-                                .size(11.0)
-                                .color(pal.text_muted),
+                let lib_str = self.config.library_dir.to_string_lossy().into_owned();
+                let bar_w = ui.available_width().max(240.0);
+                let max_lib_w = (bar_w * 0.42).clamp(120.0, 360.0);
+                ui.allocate_ui_with_layout(
+                    egui::vec2(bar_w, 18.0),
+                    egui::Layout::right_to_left(egui::Align::Center),
+                    |ui| {
+                        ui.add_sized(
+                            [max_lib_w, 18.0],
+                            egui::Label::new(
+                                RichText::new(&lib_str)
+                                    .monospace()
+                                    .size(11.0)
+                                    .color(pal.text_muted),
+                            )
+                            .truncate(),
+                        )
+                        .on_hover_text(&lib_str);
+                        let left_w = ui.available_width().max(80.0);
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(left_w, 18.0),
+                            egui::Layout::left_to_right(egui::Align::Center),
+                            |ui| {
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(&self.status_line)
+                                            .size(11.5)
+                                            .color(pal.text_secondary),
+                                    )
+                                    .truncate(),
+                                )
+                                .on_hover_text(&self.status_line);
+                            },
                         );
-                    });
-                });
+                    },
+                );
             });
 
         // Sidebar esquerda (216px)
@@ -1829,12 +2309,12 @@ impl eframe::App for BibliothecaApp {
             )
             .show(ctx, |ui| self.render_sidebar(ui, pal));
 
-        // Inspetor + PDF Viewer à direita (380px-560px)
+        // Inspetor + PDF Viewer à direita (280px-520px)
         if self.show_inspector {
             egui::SidePanel::right("inspector")
                 .resizable(true)
-                .default_width(410.0)
-                .width_range(300.0..=640.0)
+                .default_width(370.0)
+                .width_range(280.0..=520.0)
                 .frame(
                     egui::Frame::none()
                         .fill(pal.bg_panel)
@@ -1862,6 +2342,66 @@ impl eframe::App for BibliothecaApp {
     }
 }
 
+fn resolve_gui_secret(secrets: &SecretStore, key_name: &str) -> Option<String> {
+    if let Ok(Some(v)) = secrets.get(key_name) {
+        if !v.trim().is_empty() {
+            return Some(v);
+        }
+    }
+    let env_name = match key_name {
+        KEY_GOOGLE_AI_STUDIO => "BIBLIOTHECA_GEMINI_API_KEY",
+        KEY_OPENAI_COMPAT => "BIBLIOTHECA_OPENAI_API_KEY",
+        KEY_ANTHROPIC => "BIBLIOTHECA_ANTHROPIC_API_KEY",
+        KEY_GOOGLE_BOOKS => "BIBLIOTHECA_GOOGLE_BOOKS_API_KEY",
+        KEY_EUROPEANA => "BIBLIOTHECA_EUROPEANA_API_KEY",
+        KEY_DPLA => "BIBLIOTHECA_DPLA_API_KEY",
+        _ => return None,
+    };
+    std::env::var(env_name)
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+/// Carrega fonte do sistema com cobertura ampla de Unicode (macrons, grego, setas) como fallback.
+fn setup_fonts(ctx: &egui::Context) {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    #[cfg(windows)]
+    if let Some(windir) = std::env::var_os("WINDIR") {
+        let base = PathBuf::from(windir).join("Fonts");
+        candidates.push(base.join("segoeui.ttf"));
+        candidates.push(base.join("arial.ttf"));
+    }
+    #[cfg(not(windows))]
+    {
+        candidates.push(PathBuf::from(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ));
+    }
+
+    for path in candidates {
+        if let Ok(bytes) = std::fs::read(&path) {
+            let mut fonts = egui::FontDefinitions::default();
+            fonts.font_data.insert(
+                "system_unicode".into(),
+                egui::FontData::from_owned(bytes).into(),
+            );
+            fonts
+                .families
+                .entry(egui::FontFamily::Proportional)
+                .or_default()
+                .push("system_unicode".into());
+            fonts
+                .families
+                .entry(egui::FontFamily::Monospace)
+                .or_default()
+                .push("system_unicode".into());
+            ctx.set_fonts(fonts);
+            break;
+        }
+    }
+}
+
 fn main() -> eframe::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -1885,6 +2425,9 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Bibliotheca",
         options,
-        Box::new(move |_cc| Ok(Box::new(BibliothecaApp::new(handle)))),
+        Box::new(move |cc| {
+            setup_fonts(&cc.egui_ctx);
+            Ok(Box::new(BibliothecaApp::new(handle)))
+        }),
     )
 }

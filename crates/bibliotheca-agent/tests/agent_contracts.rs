@@ -232,14 +232,244 @@ async fn resolve_approval_recusa_sem_alterar_disco() {
     );
     let engine = AgentEngine::new(false);
     let outcome = engine.run_prompt(&provider, &ctx, "Organize", None).await;
-    let AgentRunOutcome::WaitingApproval { approval, messages } = outcome else {
+    let AgentRunOutcome::WaitingApproval {
+        approval,
+        messages,
+        remaining_tool_calls,
+    } = outcome
+    else {
         panic!("Esperava WaitingApproval");
     };
     match engine
-        .resolve_approval(&provider, &ctx, messages, approval, false, None)
+        .resolve_approval(
+            &provider,
+            &ctx,
+            messages,
+            approval,
+            remaining_tool_calls,
+            false,
+            None,
+        )
         .await
     {
         AgentRunOutcome::Finished(text) => assert!(text.contains("cancelada")),
         other => panic!("Esperava Finished após recusa, obtive {other:?}"),
     }
+}
+
+#[tokio::test]
+async fn gemini_agrupa_multiplas_respostas_embrulha_array_e_preserva_thought_signature() {
+    use bibliotheca_agent::{ChatMessage, ToolCall};
+
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1beta/models/gemini-3.5-flash-lite:generateContent"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "candidates": [{
+                "content": {
+                    "parts": [
+                        { "thought": true, "text": "pensamento interno secreto" },
+                        {
+                            "functionCall": { "name": "expandir_autor_filosofico", "args": { "consulta": "Caetano" } },
+                            "thoughtSignature": "sig_abc_123"
+                        },
+                        { "text": "Vou verificar." }
+                    ]
+                }
+            }]
+        })))
+        .up_to_n_times(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/v1beta/models/gemini-3.5-flash-lite:generateContent"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "candidates": [{
+                "content": {
+                    "parts": [{ "text": "OK_FINAL" }]
+                }
+            }]
+        })))
+        .mount(&server)
+        .await;
+
+    let prov = GeminiProvider::new(
+        reqwest::Client::new(),
+        server.uri(),
+        "gemini-3.5-flash-lite",
+        "key",
+    );
+
+    // 1. Verifica filtro de `thought: true` e captura de `thoughtSignature`.
+    let r1 = prov
+        .complete(&[ChatMessage::user("oi")], &[])
+        .await
+        .unwrap();
+    assert!(!r1.text.contains("pensamento interno"));
+    assert_eq!(r1.text, "Vou verificar.");
+    assert_eq!(r1.tool_calls.len(), 1);
+    assert_eq!(
+        r1.tool_calls[0].thought_signature.as_deref(),
+        Some("sig_abc_123")
+    );
+
+    // 2. Verifica agrupamento de 2 respostas de ferramenta + embrulho de Array em {"result": [...]}.
+    let msgs = vec![
+        ChatMessage::user("Compare dois autores"),
+        ChatMessage::assistant(
+            "",
+            vec![
+                ToolCall {
+                    id: "c1".into(),
+                    name: "expandir_autor_filosofico".into(),
+                    arguments: json!({ "consulta": "Ficino" }),
+                    thought_signature: Some("sig_abc_123".into()),
+                },
+                ToolCall {
+                    id: "c2".into(),
+                    name: "consultar_catalogo_local".into(),
+                    arguments: json!({ "consulta": "Ficino" }),
+                    thought_signature: None,
+                },
+            ],
+        ),
+        ChatMessage::tool_result(
+            "c1",
+            "expandir_autor_filosofico",
+            "{\"ok\":true}",
+            Vec::new(),
+        ),
+        ChatMessage::tool_result(
+            "c2",
+            "consultar_catalogo_local",
+            "[{\"title\":\"A\"}]",
+            Vec::new(),
+        ),
+    ];
+    let r2 = prov.complete(&msgs, &[]).await.unwrap();
+    assert_eq!(r2.text, "OK_FINAL");
+
+    let reqs = server.received_requests().await.unwrap();
+    let payload: serde_json::Value = serde_json::from_slice(&reqs[1].body).unwrap();
+    let contents = payload["contents"].as_array().unwrap();
+    // [user, model, user(2 functionResponse agrupados)]
+    assert_eq!(contents.len(), 3);
+    assert_eq!(
+        contents[1]["parts"][0]["thoughtSignature"].as_str(),
+        Some("sig_abc_123")
+    );
+    let fn_parts = contents[2]["parts"].as_array().unwrap();
+    assert_eq!(fn_parts.len(), 2);
+    assert_eq!(
+        fn_parts[1]["functionResponse"]["response"]["result"][0]["title"].as_str(),
+        Some("A")
+    );
+}
+
+#[tokio::test]
+async fn resolve_approval_preserva_ferramentas_irmas_pendentes() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/chat/completions"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "choices": [{
+                "message": {
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_r1",
+                            "type": "function",
+                            "function": {
+                                "name": "expandir_autor_filosofico",
+                                "arguments": "{\"consulta\":\"Ficino\"}"
+                            }
+                        },
+                        {
+                            "id": "call_w1",
+                            "type": "function",
+                            "function": {
+                                "name": "aplicar_organizacao_renomeacao",
+                                "arguments": "{\"descricao\":\"Lote 1\"}"
+                            }
+                        },
+                        {
+                            "id": "call_w2",
+                            "type": "function",
+                            "function": {
+                                "name": "desfazer_ultimo_lote",
+                                "arguments": "{}"
+                            }
+                        }
+                    ]
+                }
+            }]
+        })))
+        .up_to_n_times(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/v1/chat/completions"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "choices": [{ "message": { "content": "Tudo tratado." } }]
+        })))
+        .mount(&server)
+        .await;
+
+    let dir = tempdir().unwrap();
+    let ctx = make_ctx(dir.path());
+    let prov = OpenAiCompatProvider::new(
+        reqwest::Client::new(),
+        format!("{}/v1", server.uri()),
+        "gpt-4o-mini",
+        "key",
+    );
+    let engine = AgentEngine::new(false);
+
+    // 1ª pausa: deve parar em `call_w1` e preservar `call_w2`
+    let o1 = engine.run_prompt(&prov, &ctx, "Teste irmãos", None).await;
+    let AgentRunOutcome::WaitingApproval {
+        approval: a1,
+        messages: m1,
+        remaining_tool_calls: rem1,
+    } = o1
+    else {
+        panic!("Esperava 1ª pausa");
+    };
+    assert_eq!(a1.tool_call.name, "aplicar_organizacao_renomeacao");
+    assert_eq!(rem1.len(), 1);
+    assert_eq!(rem1[0].name, "desfazer_ultimo_lote");
+
+    // Ao recusar `call_w1`, deve pausar novamente em `call_w2` (sem descartar!)
+    let o2 = engine
+        .resolve_approval(&prov, &ctx, m1, a1, rem1, false, None)
+        .await;
+    let AgentRunOutcome::WaitingApproval {
+        approval: a2,
+        messages: m2,
+        remaining_tool_calls: rem2,
+    } = o2
+    else {
+        panic!("Esperava 2ª pausa para irmã pendente");
+    };
+    assert_eq!(a2.tool_call.name, "desfazer_ultimo_lote");
+    assert!(rem2.is_empty());
+
+    // Ao recusar `call_w2`, conclui com as 3 tool responses presentes
+    let o3 = engine
+        .resolve_approval(&prov, &ctx, m2, a2, rem2, false, None)
+        .await;
+    match o3 {
+        AgentRunOutcome::Finished(t) => assert!(t.contains("Tudo tratado")),
+        other => panic!("Esperava Finished, obtive {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn ferramenta_listar_pdfs_biblioteca_funciona_na_sandbox() {
+    let dir = tempdir().unwrap();
+    std::fs::write(dir.path().join("teste.pdf"), b"%PDF-1.4 dummy").unwrap();
+    let ctx = make_ctx(dir.path());
+    let out = ctx.execute("listar_pdfs_biblioteca", &json!({})).await;
+    assert!(out.json_text.contains("teste.pdf"));
+    assert!(out.json_text.contains("\"total_pdfs\": 1"));
 }

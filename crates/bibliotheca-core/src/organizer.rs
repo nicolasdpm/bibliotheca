@@ -329,9 +329,21 @@ pub fn undo_organization_batch(batch_id: i64, catalog: &CatalogDb) -> Result<usi
         }
         let _ = catalog.update_file_path(&dst, &src);
         if let Some(created_dir) = op.created_dir {
-            let p = PathBuf::from(created_dir);
-            // Remove apenas se ficou vazio
-            let _ = fs::remove_dir(&p);
+            let mut cur = PathBuf::from(created_dir);
+            let stop = src.parent().map(Path::to_path_buf);
+            // Sobe removendo apenas diretórios que ficaram completamente vazios (nunca remove a raiz da biblioteca).
+            for _ in 0..6 {
+                if stop.as_deref() == Some(cur.as_path()) {
+                    break;
+                }
+                if fs::remove_dir(&cur).is_err() {
+                    break;
+                }
+                match cur.parent() {
+                    Some(p) => cur = p.to_path_buf(),
+                    None => break,
+                }
+            }
         }
         reverted += 1;
     }

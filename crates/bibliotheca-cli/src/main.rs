@@ -18,7 +18,7 @@ use bibliotheca_core::{
     KEY_OPENAI_COMPAT,
 };
 use bibliotheca_sources::{
-    build_http_client, search_all, BatchDownloader, DownloadTask, SearchOptions, SourceKind,
+    build_http_client, search_all_smart, BatchDownloader, DownloadTask, SearchOptions, SourceKind,
 };
 use clap::{Parser, Subcommand, ValueEnum};
 use tokio::sync::mpsc;
@@ -47,7 +47,7 @@ enum Commands {
     /// Busca PDFs de domínio público em paralelo nos acervos cadastrados
     Buscar {
         consulta: String,
-        /// Fontes separadas por vírgula (ia,gallica,mdz,gbooks,openlibrary,prdl,hathitrust,europeana,dpla)
+        /// Fontes separadas por vírgula (ia,gallica,mdz,erara,gbooks,openlibrary,prdl,hathitrust,hal,openalex,zenodo,wikisource,europeana,dpla)
         #[arg(long)]
         fontes: Option<String>,
         /// Limite de resultados por fonte
@@ -137,6 +137,18 @@ enum Commands {
         pasta: Option<PathBuf>,
         #[arg(long)]
         auto_aprovar: bool,
+        /// Sobrescreve o modelo configurado (ex.: gemini-3.5-flash-lite)
+        #[arg(long)]
+        modelo: Option<String>,
+        /// Habilita inspeção visual opt-in de páginas de folha de rosto
+        #[arg(long)]
+        visao: bool,
+        /// Número máximo de etapas do loop do agente
+        #[arg(long, default_value_t = 12)]
+        max_etapas: usize,
+        /// Emite rastreio estruturado em JSON das ferramentas chamadas e resposta final
+        #[arg(long)]
+        json_trace: bool,
     },
 
     /// Gerencia configurações e chaves de API no cofre nativo do sistema
@@ -158,12 +170,18 @@ enum ExportFormat {
 enum ConfigAction {
     /// Mostra as configurações atuais e quais chaves estão presentes no cofre
     Mostrar,
-    /// Define uma chave de API no cofre seguro do sistema
+    /// Define uma chave de API no cofre seguro do sistema (lê de stdin se `valor` for omitido)
     DefinirChave {
         /// Nome: gemini | openai | anthropic | gbooks | europeana | dpla
         servico: String,
-        valor: String,
+        /// Valor da chave (opcional; preferir stdin para não expor no histórico do shell)
+        valor: Option<String>,
+        /// Lê a chave da entrada padrão (stdin)
+        #[arg(long)]
+        de_stdin: bool,
     },
+    /// Altera o modelo padrão do provedor de IA ativo
+    DefinirModelo { modelo: String },
     /// Remove uma chave de API do cofre seguro
     RemoverChave { servico: String },
     /// Define a pasta padrão da biblioteca
@@ -197,6 +215,42 @@ fn collect_pdfs(root: &Path) -> Vec<PathBuf> {
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
         })
         .collect()
+}
+
+fn resolve_secret(secrets: &SecretStore, key_name: &str) -> Option<String> {
+    if let Ok(Some(v)) = secrets.get(key_name) {
+        if !v.trim().is_empty() {
+            return Some(v);
+        }
+    }
+    let env_name = match key_name {
+        KEY_GOOGLE_AI_STUDIO => "BIBLIOTHECA_GEMINI_API_KEY",
+        KEY_OPENAI_COMPAT => "BIBLIOTHECA_OPENAI_API_KEY",
+        KEY_ANTHROPIC => "BIBLIOTHECA_ANTHROPIC_API_KEY",
+        KEY_GOOGLE_BOOKS => "BIBLIOTHECA_GOOGLE_BOOKS_API_KEY",
+        KEY_EUROPEANA => "BIBLIOTHECA_EUROPEANA_API_KEY",
+        KEY_DPLA => "BIBLIOTHECA_DPLA_API_KEY",
+        _ => return None,
+    };
+    std::env::var(env_name)
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+fn strip_local_series_base(stem: &str) -> String {
+    let norm = bibliotheca_core::onomastics::normalize_text(stem);
+    for marker in [
+        " t0", " t1", " t2", " t3", " v0", " v1", " v2", " v3", " tom ", " tomus ", " tomo ",
+        " vol ", " volume ", " band ", " bd ",
+    ] {
+        if let Some((head, _)) = norm.split_once(marker) {
+            if head.trim().len() >= 4 {
+                return head.trim().to_string();
+            }
+        }
+    }
+    norm
 }
 
 fn load_onomastics() -> OnomasticsEngine {
@@ -274,9 +328,9 @@ async fn main() -> Result<()> {
                 year_min: ano_min,
                 year_max: ano_max,
                 language_filter: idioma,
-                google_books_api_key: secrets.get(KEY_GOOGLE_BOOKS).ok().flatten(),
-                europeana_api_key: secrets.get(KEY_EUROPEANA).ok().flatten(),
-                dpla_api_key: secrets.get(KEY_DPLA).ok().flatten(),
+                google_books_api_key: resolve_secret(&secrets, KEY_GOOGLE_BOOKS),
+                europeana_api_key: resolve_secret(&secrets, KEY_EUROPEANA),
+                dpla_api_key: resolve_secret(&secrets, KEY_DPLA),
                 ..Default::default()
             };
             if let Some(raw_sources) = fontes {
@@ -289,7 +343,7 @@ async fn main() -> Result<()> {
                 }
             }
             let client = build_http_client(25);
-            let result = search_all(&client, &consulta, &ex.search_queries, &opts).await;
+            let result = search_all_smart(&client, &ex, &opts).await;
             if json {
                 println!("{}", serde_json::to_string_pretty(&result)?);
             } else {
@@ -505,13 +559,17 @@ async fn main() -> Result<()> {
                     .match_author(stem)
                     .map(|(e, _)| e.canonical.clone())
                     .unwrap_or_else(|| "Autor Desconhecido".into());
-                let title = stem.to_string();
+                let base_title = strip_local_series_base(stem);
                 entries.push(SeriesEntry {
-                    series_key: format!("local::{author}"),
+                    series_key: format!(
+                        "local::{}::{}",
+                        bibliotheca_core::onomastics::normalize_text(&author),
+                        bibliotheca_core::onomastics::normalize_text(&base_title)
+                    ),
                     author,
-                    work_title: title.clone(),
+                    work_title: base_title,
                     division: div,
-                    label: title,
+                    label: stem.to_string(),
                 });
             }
             let reports = analyze_series_gaps(&entries);
@@ -578,10 +636,15 @@ async fn main() -> Result<()> {
             pedido,
             pasta,
             auto_aprovar,
+            modelo,
+            visao,
+            max_etapas,
+            json_trace,
         } => {
             let lib_dir = pasta.unwrap_or_else(|| cfg.library_dir.clone());
             let sandbox = SandboxGuard::new(&lib_dir)?;
             let http = build_http_client(30);
+            let model_name = modelo.unwrap_or_else(|| cfg.ai_model.clone());
             let ctx = ToolContext {
                 sandbox,
                 onomastics: load_onomastics(),
@@ -589,68 +652,141 @@ async fn main() -> Result<()> {
                 http_client: http.clone(),
                 downloader: BatchDownloader::new(http, cfg.max_concurrent_downloads, 1),
                 catalog_db_path: AppConfig::catalog_db_path(),
-                vision_enabled: cfg.ai_vision_enabled,
+                vision_enabled: visao || cfg.ai_vision_enabled,
                 search_options: SearchOptions {
-                    google_books_api_key: secrets.get(KEY_GOOGLE_BOOKS).ok().flatten(),
-                    europeana_api_key: secrets.get(KEY_EUROPEANA).ok().flatten(),
-                    dpla_api_key: secrets.get(KEY_DPLA).ok().flatten(),
+                    google_books_api_key: resolve_secret(&secrets, KEY_GOOGLE_BOOKS),
+                    europeana_api_key: resolve_secret(&secrets, KEY_EUROPEANA),
+                    dpla_api_key: resolve_secret(&secrets, KEY_DPLA),
                     ..Default::default()
                 },
             };
-            let engine = AgentEngine::new(auto_aprovar || cfg.ai_auto_approve_in_library);
+            let engine = AgentEngine::new(auto_aprovar || cfg.ai_auto_approve_in_library)
+                .with_max_steps(max_etapas);
             let llm_client = build_llm_client();
-            let key = secrets
-                .get(cfg.ai_provider.secret_key_name())
-                .ok()
-                .flatten()
-                .unwrap_or_default();
+            let key =
+                resolve_secret(&secrets, cfg.ai_provider.secret_key_name()).unwrap_or_default();
 
             let (tx, mut rx) = mpsc::unbounded_channel();
-            tokio::spawn(async move {
+            let trace_handle = tokio::spawn(async move {
+                let mut trace: Vec<serde_json::Value> = Vec::new();
                 while let Some(ev) = rx.recv().await {
                     match ev {
-                        AgentEvent::Pensando { step } => eprintln!("[Etapa {step}] Analisando..."),
-                        AgentEvent::ChamandoFerramenta { name, .. } => {
-                            eprintln!("  -> Ferramenta: {name}")
+                        AgentEvent::Pensando { step } => {
+                            if !json_trace {
+                                eprintln!("[Etapa {step}] Analisando...");
+                            }
+                        }
+                        AgentEvent::ChamandoFerramenta { name, args_preview } => {
+                            if json_trace {
+                                trace.push(serde_json::json!({
+                                    "tipo": "chamada",
+                                    "ferramenta": name,
+                                    "args": args_preview,
+                                }));
+                            } else {
+                                eprintln!("  -> Ferramenta: {name}");
+                            }
                         }
                         AgentEvent::ResultadoFerramenta { name, summary } => {
-                            eprintln!("  <- {name}: {summary}")
+                            if json_trace {
+                                trace.push(serde_json::json!({
+                                    "tipo": "resultado",
+                                    "ferramenta": name,
+                                    "resumo": summary,
+                                }));
+                            } else {
+                                eprintln!("  <- {name}: {summary}");
+                            }
                         }
                         AgentEvent::AguardandoAprovacao { approval } => {
-                            eprintln!("\n[APROVAÇÃO NECESSÁRIA] {}", approval.human_summary);
+                            if json_trace {
+                                trace.push(serde_json::json!({
+                                    "tipo": "aguardando_aprovacao",
+                                    "ferramenta": approval.tool_call.name,
+                                    "resumo": approval.human_summary,
+                                }));
+                            } else {
+                                eprintln!("\n[APROVAÇÃO NECESSÁRIA] {}", approval.human_summary);
+                            }
                         }
-                        AgentEvent::Erro { message } => eprintln!("[ERRO] {message}"),
+                        AgentEvent::Erro { message } => {
+                            if json_trace {
+                                trace.push(serde_json::json!({
+                                    "tipo": "erro",
+                                    "mensagem": message,
+                                }));
+                            } else {
+                                eprintln!("[ERRO] {message}");
+                            }
+                        }
                         AgentEvent::RespostaFinal { .. } => {}
                     }
                 }
+                trace
             });
 
             let outcome = match cfg.ai_provider {
                 AiProviderKind::GoogleAiStudio => {
-                    let p = GeminiProvider::new(llm_client, &cfg.ai_base_url, &cfg.ai_model, key);
+                    let p = GeminiProvider::new(llm_client, &cfg.ai_base_url, &model_name, key);
                     engine.run_prompt(&p, &ctx, &pedido, Some(&tx)).await
                 }
                 AiProviderKind::OpenAiCompat => {
                     let p =
-                        OpenAiCompatProvider::new(llm_client, &cfg.ai_base_url, &cfg.ai_model, key);
+                        OpenAiCompatProvider::new(llm_client, &cfg.ai_base_url, &model_name, key);
                     engine.run_prompt(&p, &ctx, &pedido, Some(&tx)).await
                 }
                 AiProviderKind::Anthropic => {
-                    let p =
-                        AnthropicProvider::new(llm_client, &cfg.ai_base_url, &cfg.ai_model, key);
+                    let p = AnthropicProvider::new(llm_client, &cfg.ai_base_url, &model_name, key);
                     engine.run_prompt(&p, &ctx, &pedido, Some(&tx)).await
                 }
             };
-            match outcome {
-                AgentRunOutcome::Finished(text) => println!("\n{text}"),
-                AgentRunOutcome::WaitingApproval { approval, .. } => {
-                    println!(
-                        "\nExecução pausada aguardando aprovação:\n  {}\nUse a GUI ou reexecute com --auto-aprovar.",
-                        approval.human_summary
-                    );
+            drop(tx);
+            let trace = trace_handle.await.unwrap_or_default();
+            if json_trace {
+                let (status, resposta, aprovacao) = match &outcome {
+                    AgentRunOutcome::Finished(text) => {
+                        ("concluido", text.clone(), serde_json::Value::Null)
+                    }
+                    AgentRunOutcome::WaitingApproval { approval, .. } => (
+                        "aguardando_aprovacao",
+                        approval.human_summary.clone(),
+                        serde_json::to_value(approval).unwrap_or(serde_json::Value::Null),
+                    ),
+                    AgentRunOutcome::MaxStepsReached => (
+                        "limite_etapas",
+                        "Limite máximo de etapas atingido.".into(),
+                        serde_json::Value::Null,
+                    ),
+                    AgentRunOutcome::Error(msg) => ("erro", msg.clone(), serde_json::Value::Null),
+                };
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "status": status,
+                        "modelo": model_name,
+                        "eventos": trace,
+                        "aprovacao_pendente": aprovacao,
+                        "resposta": resposta,
+                    }))?
+                );
+                if matches!(outcome, AgentRunOutcome::Error(_)) {
+                    std::process::exit(1);
                 }
-                AgentRunOutcome::MaxStepsReached => {
-                    println!("\nLimite máximo de etapas atingido.");
+            } else {
+                match outcome {
+                    AgentRunOutcome::Finished(text) => println!("\n{text}"),
+                    AgentRunOutcome::WaitingApproval { approval, .. } => {
+                        println!(
+                            "\nExecução pausada aguardando aprovação:\n  {}\nUse a GUI ou reexecute com --auto-aprovar.",
+                            approval.human_summary
+                        );
+                    }
+                    AgentRunOutcome::MaxStepsReached => {
+                        println!("\nLimite máximo de etapas atingido.");
+                    }
+                    AgentRunOutcome::Error(msg) => {
+                        anyhow::bail!("Erro do provedor de IA: {msg}");
+                    }
                 }
             }
         }
@@ -690,10 +826,31 @@ async fn main() -> Result<()> {
                     );
                 }
             }
-            ConfigAction::DefinirChave { servico, valor } => {
+            ConfigAction::DefinirChave {
+                servico,
+                valor,
+                de_stdin,
+            } => {
                 let k = map_secret_key(&servico)?;
-                secrets.set(k, &valor)?;
+                let secret_val = if de_stdin || valor.is_none() {
+                    use std::io::Read;
+                    let mut buf = String::new();
+                    std::io::stdin().read_to_string(&mut buf)?;
+                    buf.trim().to_string()
+                } else {
+                    valor.unwrap_or_default().trim().to_string()
+                };
+                if secret_val.is_empty() {
+                    anyhow::bail!("Valor da chave vazio.");
+                }
+                secrets.set(k, &secret_val)?;
                 println!("Chave salva com segurança no cofre do sistema ({servico}).");
+            }
+            ConfigAction::DefinirModelo { modelo } => {
+                let mut updated = cfg;
+                updated.ai_model = modelo.trim().to_string();
+                updated.save()?;
+                println!("Modelo de IA atualizado para: {}", updated.ai_model);
             }
             ConfigAction::RemoverChave { servico } => {
                 let k = map_secret_key(&servico)?;

@@ -147,15 +147,15 @@ impl LlmProvider for OpenAiCompatProvider {
             req = req.bearer_auth(self.api_key.trim());
         }
 
-        let resp = req.send().await.map_err(|source| ProviderError::Http {
-            provider: self.provider_name().into(),
-            source,
-        })?;
+        let resp = req
+            .send()
+            .await
+            .map_err(|source| ProviderError::http(self.provider_name(), source))?;
         let status = resp.status();
-        let text_body = resp.text().await.map_err(|source| ProviderError::Http {
-            provider: self.provider_name().into(),
-            source,
-        })?;
+        let text_body = resp
+            .text()
+            .await
+            .map_err(|source| ProviderError::http(self.provider_name(), source))?;
 
         if !status.is_success() {
             return Err(ProviderError::ApiStatus {
@@ -208,6 +208,7 @@ impl LlmProvider for OpenAiCompatProvider {
                         id,
                         name,
                         arguments,
+                        thought_signature: None,
                     });
                 }
             }

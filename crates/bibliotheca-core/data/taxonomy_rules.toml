@@ -6,37 +6,72 @@ fallback_folder = "A Classificar"
 [[rules]]
 school = "Pré-Socráticos"
 folder = "Filosofia Antiga/Pré-Socráticos"
-keywords = ["pre-socratic", "presocratic", "eleat", "milesi", "heraclit", "parmenid", "empedocl"]
+keywords = ["pre-socratic", "presocratic", "eleat", "milesi", "heraclit", "parmenid", "empedocl", "xenophan", "meliss", "leucipp"]
+
+[[rules]]
+school = "Sofistas"
+folder = "Filosofia Antiga/Sofistas"
+keywords = ["sophist", "sofist", "protagor", "gorgias", "hippias", "prodicus", "critias"]
+
+[[rules]]
+school = "Socráticos Menores"
+folder = "Filosofia Antiga/Socráticos Menores"
+keywords = ["antisthen", "diogenes", "aristipp", "megaric", "cynic", "xenophon"]
 
 [[rules]]
 school = "Pitagorismo"
 folder = "Filosofia Antiga/Pitagóricos"
-keywords = ["pythagor", "pitagor", "aurea carmina", "archyt"]
+keywords = ["pythagor", "pitagor", "aurea carmina", "archyt", "alcmaeon", "ocellus", "timaeus locr"]
 
 [[rules]]
 school = "Platonismo"
 folder = "Filosofia Antiga/Platão e Platonismo"
-keywords = ["plato", "platon", "platao", "timaeus", "timeu", "parmenides", "symposium", "phaedo", "phaedrus"]
+keywords = ["plato", "platon", "platao", "timaeus", "timeu", "parmenides", "symposium", "phaedo", "phaedrus", "alcinous", "didaskalikos", "atticus", "maximus tyrius"]
 
 [[rules]]
 school = "Neoplatonismo"
 folder = "Filosofia Antiga/Neoplatonismo"
-keywords = ["neoplaton", "plotin", "procl", "iamblich", "jamblic", "porphyr", "porfir", "damasc", "simplic", "olympiodor"]
+keywords = ["neoplaton", "plotin", "procl", "iamblich", "jamblic", "porphyr", "porfir", "damasc", "simplic", "olympiodor", "hermias", "hierocles", "hermetic", "trismegist"]
+
+[[rules]]
+school = "Comentaristas Gregos"
+folder = "Filosofia Antiga/Aristóteles e Comentadores"
+keywords = ["aspasius", "michael ephes", "eustratius", "asclepius", "philopon", "ammonius", "themistius", "alexander aphrodis"]
 
 [[rules]]
 school = "Aristotelismo"
 folder = "Filosofia Antiga/Aristóteles e Comentadores"
-keywords = ["aristot", "metaphysic", "physic", "organon", "ethica nicomach", "de anima", "categor"]
+keywords = ["aristot", "metaphysic", "physic", "organon", "ethica nicomach", "de anima", "categor", "theophrast", "strato"]
 
 [[rules]]
 school = "Estoicismo"
 folder = "Filosofia Antiga/Estoicismo"
-keywords = ["stoic", "estoic", "senec", "epictet", "marcus aurel", "posidon"]
+keywords = ["stoic", "estoic", "senec", "epictet", "marcus aurel", "posidon", "zeno cit", "cleanth", "chrysipp", "panaet", "muson"]
+
+[[rules]]
+school = "Epicurismo"
+folder = "Filosofia Antiga/Epicurismo"
+keywords = ["epicur", "lucreti", "de rerum natura", "philodem"]
 
 [[rules]]
 school = "Ceticismo"
 folder = "Filosofia Antiga/Ceticismo"
-keywords = ["sextus empiric", "pyrrhoni", "cetic", "skeptic"]
+keywords = ["sextus empiric", "pyrrhoni", "cetic", "skeptic", "aenesidem"]
+
+[[rules]]
+school = "Filosofia Romana"
+folder = "Filosofia Antiga/Roma"
+keywords = ["varro", "quintilian", "cicero"]
+
+[[rules]]
+school = "Patrística Oriental"
+folder = "Patrística/Oriental"
+keywords = ["athanas", "basil", "gregor naz", "gregor nyss", "chrysostom", "cyril", "theodoret", "euseb", "ephrem", "climac", "evagri", "ignatius", "athenagor"]
+
+[[rules]]
+school = "Patrística Ocidental"
+folder = "Patrística/Ocidental"
+keywords = ["tertull", "cyprian", "lactanti", "arnobi", "ambros", "hieronym", "cassian", "fulgent", "prosper", "victorinus", "hilari"]
 
 [[rules]]
 school = "Patrística"
@@ -46,7 +81,7 @@ keywords = ["patrolog", "patristic", "augustin", "agostinh", "origen", "clemens"
 [[rules]]
 school = "Bizantinos"
 folder = "Patrística/Bizantinos"
-keywords = ["palamas", "psell", "pletho", "bessarion", "byzantin"]
+keywords = ["palamas", "psell", "pletho", "bessarion", "byzantin", "cabasil", "photius", "studit", "symeon", "eugenic"]
 
 [[rules]]
 school = "Tomismo"
@@ -106,39 +141,54 @@ keywords = ["eckhart", "tauler", "suso", "seuse", "ruusbroec", "rusbroch", "weig
 [[rules]]
 school = "Filosofia Moderna"
 folder = "Modernos"
-keywords = ["descartes", "spinoza", "espinosa", "leibniz", "pascal", "malebranche", "wolff", "berkeley", "locke", "hume", "schopenhauer", "nietzsche", "kierkegaard"]
+keywords = ["descartes", "spinoza", "espinosa", "leibniz", "pascal", "malebranche", "wolff", "berkeley", "locke", "hume", "schopenhauer", "nietzsche", "kierkegaard", "francis bacon", "gassendi", "newton", "bayle", "thomas reid", "baumgarten", "bolzano", "herbart", "comte", "stuart mill", "peirce", "william james", "dewey", "bradley", "ravaisson", "maine de biran"]
+
+[[rules]]
+school = "Iluminismo"
+folder = "Modernos/Iluminismo"
+keywords = ["montesquieu", "voltaire", "diderot", "condillac", "helvetius", "holbach", "mendelssohn", "lessing"]
 
 [[rules]]
 school = "Contra-Iluminismo"
 folder = "Modernos/Contra-Iluminismo"
-keywords = ["vico", "maistre", "saint-martin", "burke", "hamann", "herder"]
+keywords = ["vico", "maistre", "saint-martin", "burke", "hamann", "herder", "bonald", "donoso cortes", "bossuet"]
 
 [[rules]]
 school = "Idealismo Alemão"
 folder = "Modernos/Idealismo Alemão"
-keywords = ["kant", "fichte", "schelling", "hegel", "baader", "novalis", "holderlin", "schleiermacher"]
+keywords = ["kant", "fichte", "schelling", "hegel", "baader", "novalis", "holderlin", "schleiermacher", "reinhold", "maimon", "fries"]
 
 [[rules]]
 school = "Fenomenologia"
 folder = "Século XX/Fenomenologia"
-keywords = ["husserl", "heidegger", "scheler", "edith stein", "merleau-ponty", "levinas", "gadamer", "ricoeur", "hildebrand"]
+keywords = ["husserl", "heidegger", "scheler", "edith stein", "merleau-ponty", "levinas", "gadamer", "ricoeur", "hildebrand", "brentano", "reinach", "ingarden"]
+
+[[rules]]
+school = "Filosofia Analítica"
+folder = "Século XX/Analítica"
+keywords = ["frege", "russell", "moore", "wittgenstein", "carnap", "quine", "popper", "anscombe", "strawson", "kripke"]
+
+[[rules]]
+school = "Filosofia Russa"
+folder = "Século XX/Filosofia Russa"
+keywords = ["solovyov", "florensky", "bulgakov", "berdyaev", "shestov", "chestov", "semyon frank", "lossky", "losev"]
 
 [[rules]]
 school = "Filosofia Política"
 folder = "Século XX/Filosofia Política"
-keywords = ["schmitt", "voegelin", "leo strauss", "charles taylor"]
+keywords = ["schmitt", "voegelin", "leo strauss", "charles taylor", "arendt", "oakeshott", "raymond aron", "bodin", "grotius", "machiavelli"]
 
 [[rules]]
 school = "Estudos Tradicionais"
 folder = "Século XX/Estudos Tradicionais"
-keywords = ["guenon", "coomaraswamy", "evola"]
+keywords = ["guenon", "coomaraswamy", "evola", "schuon", "burckhardt", "martin lings"]
 
 [[rules]]
 school = "Filosofia Brasileira"
 folder = "Filosofia Brasileira"
-keywords = ["mario ferreira", "vicente ferreira", "farias brito"]
+keywords = ["mario ferreira", "vicente ferreira", "farias brito", "tobias barreto", "jackson de figueiredo", "amoroso lima", "miguel reale", "flusser", "lima vaz", "benedito nunes", "oswaldo porchat"]
 
 [[rules]]
 school = "Filosofia Lusófona"
 folder = "Filosofia Lusófona"
-keywords = ["agostinho da silva", "leonardo coimbra", "antero de quental"]
+keywords = ["agostinho da silva", "leonardo coimbra", "antero de quental", "verney", "silvestre pinheiro", "sampaio bruno", "pascoaes", "antonio sergio", "delfim santos", "alvaro ribeiro", "jose marinho", "eudoro de sousa"]

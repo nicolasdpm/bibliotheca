@@ -11,7 +11,9 @@ use bibliotheca_core::organizer::{
 use bibliotheca_core::pdf_forensics::{audit_pdf, write_pdf_metadata, PdfMetadataPatch};
 use bibliotheca_core::pdf_render::render_pages_as_png;
 use bibliotheca_core::volumes::{analyze_series_gaps, SeriesEntry};
-use bibliotheca_sources::{search_all, BatchDownloader, DownloadTask, SearchOptions, SourceKind};
+use bibliotheca_sources::{
+    search_all_smart, BatchDownloader, DownloadTask, SearchOptions, SourceKind,
+};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -46,16 +48,29 @@ pub fn tool_specs(vision_enabled: bool) -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "buscar_acervos_pdf".into(),
-            description: "Busca PDFs de domínio público em paralelo (Internet Archive, Gallica BnF, MDZ Munique, Google Books, Open Library, PRDL, HathiTrust).".into(),
+            description: "Busca PDFs de domínio público em paralelo em 14 fontes (ia, gallica, mdz, erara, gbooks, openlibrary, prdl, hathitrust, hal, openalex, zenodo, wikisource, europeana, dpla).".into(),
             parameters: json!({
                 "type": "object",
                 "properties": {
                     "consulta": { "type": "string", "description": "Termo de busca (ou autor)." },
-                    "fontes": { "type": "array", "items": { "type": "string" }, "description": "Opcional: ia, gallica, mdz, gbooks, openlibrary, prdl, hathitrust." },
+                    "fontes": { "type": "array", "items": { "type": "string" }, "description": "Opcional: ia, gallica, mdz, erara, gbooks, openlibrary, prdl, hathitrust, hal, openalex, zenodo, wikisource, europeana, dpla." },
                     "limite": { "type": "integer", "description": "Resultados por fonte (padrão: 10)." },
-                    "somente_direto": { "type": "boolean", "description": "Retornar apenas PDFs com download direto em lote." }
+                    "somente_direto": { "type": "boolean", "description": "Retornar apenas PDFs com download direto em lote." },
+                    "idioma": { "type": "string", "description": "Filtro opcional de idioma ISO (ex.: la, pt, en, fr, de)." },
+                    "ano_min": { "type": "integer", "description": "Ano mínimo de publicação." },
+                    "ano_max": { "type": "integer", "description": "Ano máximo de publicação." }
                 },
                 "required": ["consulta"]
+            }),
+        },
+        ToolSpec {
+            name: "listar_pdfs_biblioteca".into(),
+            description: "Lista todos os arquivos PDF existentes na pasta da biblioteca (sandbox), com caminho relativo e tamanho em bytes.".into(),
+            parameters: json!({
+                "type": "object",
+                "properties": {
+                    "limite": { "type": "integer", "description": "Máximo de arquivos retornados (padrão: 100)." }
+                }
             }),
         },
         ToolSpec {
@@ -261,6 +276,32 @@ impl ToolContext {
                     images: Vec::new(),
                 }
             }
+            "listar_pdfs_biblioteca" => {
+                let lim = args.get("limite").and_then(Value::as_u64).unwrap_or(100) as usize;
+                let mut pdfs = Vec::new();
+                scan_pdfs(self.sandbox.root(), &mut pdfs, 6);
+                pdfs.sort();
+                let total = pdfs.len();
+                let items: Vec<Value> = pdfs
+                    .into_iter()
+                    .take(lim.clamp(1, 500))
+                    .map(|p| {
+                        let rel = p
+                            .strip_prefix(self.sandbox.root())
+                            .unwrap_or(&p)
+                            .to_string_lossy()
+                            .replace('\\', "/");
+                        let size = std::fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
+                        json!({ "caminho_relativo": rel, "tamanho_bytes": size })
+                    })
+                    .collect();
+                let payload = json!({ "total_pdfs": total, "arquivos": items });
+                ToolOutput {
+                    summary: format!("Biblioteca local: {total} PDF(s) encontrados."),
+                    json_text: serde_json::to_string_pretty(&payload).unwrap_or_default(),
+                    images: Vec::new(),
+                }
+            }
             "buscar_acervos_pdf" => {
                 let q = args.get("consulta").and_then(Value::as_str).unwrap_or("");
                 let ex = self.onomastics.expand_query(q);
@@ -270,6 +311,17 @@ impl ToolContext {
                 }
                 if let Some(only_d) = args.get("somente_direto").and_then(Value::as_bool) {
                     opts.only_direct_pdf = only_d;
+                }
+                if let Some(lang) = args.get("idioma").and_then(Value::as_str) {
+                    if !lang.trim().is_empty() {
+                        opts.language_filter = Some(lang.trim().to_string());
+                    }
+                }
+                if let Some(ymin) = args.get("ano_min").and_then(Value::as_u64) {
+                    opts.year_min = u16::try_from(ymin).ok();
+                }
+                if let Some(ymax) = args.get("ano_max").and_then(Value::as_u64) {
+                    opts.year_max = u16::try_from(ymax).ok();
                 }
                 if let Some(arr) = args.get("fontes").and_then(Value::as_array) {
                     let picked: Vec<SourceKind> = arr
@@ -281,7 +333,7 @@ impl ToolContext {
                         opts.sources = picked;
                     }
                 }
-                let res = search_all(&self.http_client, q, &ex.search_queries, &opts).await;
+                let res = search_all_smart(&self.http_client, &ex, &opts).await;
                 let preview: Vec<Value> = res
                     .candidates
                     .iter()
@@ -293,15 +345,21 @@ impl ToolContext {
                             "title": c.title,
                             "authors": c.authors,
                             "year": c.year,
+                            "edition_or_place": c.edition_or_place,
+                            "language": c.language,
+                            "page_count": c.page_count,
                             "volume": c.division.format_code(),
+                            "confidence_score": c.confidence_score,
                             "download_mode": c.download_mode.label_pt(),
                             "pdf_url": c.pdf_url,
                             "viewer_url": c.viewer_url,
+                            "alternate_links": c.alternate_links,
                         })
                     })
                     .collect();
                 let payload = json!({
                     "consulta": res.query,
+                    "autor_canonico": ex.canonical_author,
                     "consultas_executadas": res.executed_queries,
                     "total_encontrado": res.candidates.len(),
                     "resultados_principais": preview,
@@ -507,12 +565,28 @@ impl ToolContext {
                         .get("rotulo")
                         .and_then(Value::as_str)
                         .unwrap_or(dest_rel);
-                    if !url.starts_with("http://") && !url.starts_with("https://") {
-                        report.push(json!({ "url": url, "ok": false, "erro": "URL inválida." }));
+                    if !bibliotheca_sources::sources::is_safe_public_http_url(url) {
+                        report.push(json!({
+                            "url": url,
+                            "ok": false,
+                            "erro": "URL bloqueada: apenas URLs públicas HTTP(S) são permitidas."
+                        }));
                         continue;
                     }
                     match self.sandbox.resolve_inside(dest_rel) {
                         Ok(dst) => {
+                            let is_pdf = dst
+                                .extension()
+                                .and_then(|e| e.to_str())
+                                .is_some_and(|e| e.eq_ignore_ascii_case("pdf"));
+                            if !is_pdf {
+                                report.push(json!({
+                                    "url": url,
+                                    "ok": false,
+                                    "erro": "Destino recusado: o arquivo deve terminar em .pdf."
+                                }));
+                                continue;
+                            }
                             let task = DownloadTask {
                                 id: uuid::Uuid::new_v4().to_string(),
                                 label: label.to_string(),
@@ -522,6 +596,17 @@ impl ToolContext {
                             };
                             match self.downloader.download_one(task, None).await {
                                 Ok(audit) => {
+                                    if let Ok(db) = self.open_catalog() {
+                                        let _ = db.upsert_local_file(
+                                            &audit,
+                                            "",
+                                            label,
+                                            "",
+                                            "Agente IA",
+                                            None,
+                                            "",
+                                        );
+                                    }
                                     report.push(json!({
                                         "ok": true,
                                         "arquivo": dst,
@@ -541,8 +626,21 @@ impl ToolContext {
                         }
                     }
                 }
+                let ok_count = report
+                    .iter()
+                    .filter(|r| r.get("ok").and_then(Value::as_bool) == Some(true))
+                    .count();
+                let err_count = report.len().saturating_sub(ok_count);
+                let first_err = report
+                    .iter()
+                    .find(|r| r.get("ok").and_then(Value::as_bool) == Some(false))
+                    .and_then(|r| r.get("erro").and_then(Value::as_str))
+                    .map(|s| format!(" ({s})"))
+                    .unwrap_or_default();
                 ToolOutput {
-                    summary: format!("Processados {} download(s) de PDF.", report.len()),
+                    summary: format!(
+                        "Downloads: {ok_count} baixado(s), {err_count} falha(s){first_err}."
+                    ),
                     json_text: serde_json::to_string_pretty(&report).unwrap_or_default(),
                     images: Vec::new(),
                 }

@@ -64,10 +64,13 @@ pub async fn search_europeana_with_base(
         .get(&url)
         .send()
         .await
-        .map_err(|source| SourceError::Http {
+        .map_err(|source| SourceError::http("Europeana", source))?;
+    if !resp.status().is_success() {
+        return Err(SourceError::Parse {
             source_name: "Europeana".into(),
-            source,
-        })?;
+            message: format!("Status HTTP {}", resp.status()),
+        });
+    }
     let payload: EuropeanaResp = resp.json().await.map_err(|e| SourceError::Parse {
         source_name: "Europeana".into(),
         message: e.to_string(),
@@ -179,10 +182,13 @@ pub async fn search_dpla_with_base(
         .get(&url)
         .send()
         .await
-        .map_err(|source| SourceError::Http {
+        .map_err(|source| SourceError::http("DPLA", source))?;
+    if !resp.status().is_success() {
+        return Err(SourceError::Parse {
             source_name: "DPLA".into(),
-            source,
-        })?;
+            message: format!("Status HTTP {}", resp.status()),
+        });
+    }
     let payload: DplaResp = resp.json().await.map_err(|e| SourceError::Parse {
         source_name: "DPLA".into(),
         message: e.to_string(),

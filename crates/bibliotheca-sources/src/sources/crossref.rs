@@ -30,6 +30,8 @@ struct OlDoc {
     publisher: Vec<String>,
     #[serde(default)]
     ia: Vec<String>,
+    ebook_access: Option<String>,
+    public_scan_b: Option<bool>,
     number_of_pages_median: Option<u32>,
 }
 
@@ -49,7 +51,7 @@ pub async fn search_open_library_with_base(
     limit: usize,
 ) -> Result<Vec<SearchCandidate>> {
     let url = format!(
-        "{}/search.json?q={}&limit={limit}",
+        "{}/search.json?q={}&limit={limit}&fields=key,title,author_name,first_publish_year,language,publisher,ia,number_of_pages_median,ebook_access,public_scan_b",
         base_url.trim_end_matches('/'),
         urlencoding::encode(query.trim())
     );
@@ -57,10 +59,13 @@ pub async fn search_open_library_with_base(
         .get(&url)
         .send()
         .await
-        .map_err(|source| SourceError::Http {
+        .map_err(|source| SourceError::http("Open Library", source))?;
+    if !resp.status().is_success() {
+        return Err(SourceError::Parse {
             source_name: "Open Library".into(),
-            source,
-        })?;
+            message: format!("Status HTTP {}", resp.status()),
+        });
+    }
     let payload: OlResp = resp.json().await.map_err(|e| SourceError::Parse {
         source_name: "Open Library".into(),
         message: e.to_string(),
@@ -71,22 +76,33 @@ pub async fn search_open_library_with_base(
         let title = doc.title.unwrap_or_else(|| doc.key.clone());
         let (division, title_year) = extract_division_and_year(&title);
         let ia_id = doc.ia.into_iter().next();
-        let (download_mode, pdf_url) = if let Some(ref id) = ia_id {
+        let is_public_scan = doc.public_scan_b.unwrap_or(false)
+            || doc
+                .ebook_access
+                .as_deref()
+                .is_some_and(|s| s.eq_ignore_ascii_case("public"));
+        let (download_mode, pdf_url) = if let (Some(ref id), true) = (&ia_id, is_public_scan) {
+            let enc = urlencoding::encode(id);
             (
                 DownloadMode::DiretoLote,
-                Some(format!("https://archive.org/download/{id}/{id}.pdf")),
+                Some(format!("https://archive.org/download/{enc}/{enc}.pdf")),
             )
+        } else if ia_id.is_some() {
+            (DownloadMode::AssistidoNavegador, None)
         } else {
             (DownloadMode::ReferenciaCruzada, None)
         };
         let viewer_url = format!("{}{}", base_url.trim_end_matches('/'), doc.key);
+
+        // Descarta `first_publish_year` medieval/quinhentista suspeito quando não há confirmação ou usa `title_year`.
+        let year = title_year.or(doc.first_publish_year);
 
         out.push(SearchCandidate {
             source: SourceKind::OpenLibrary,
             source_id: format!("ol:{}", doc.key),
             title,
             authors: doc.author_name,
-            year: doc.first_publish_year.or(title_year),
+            year,
             edition_or_place: doc.publisher.into_iter().next(),
             language: doc.language.into_iter().next(),
             page_count: doc.number_of_pages_median,
@@ -94,8 +110,12 @@ pub async fn search_open_library_with_base(
             download_mode,
             pdf_url,
             viewer_url: Some(viewer_url),
-            public_domain: ia_id.is_some(),
-            confidence_score: if ia_id.is_some() { 0.80 } else { 0.60 },
+            public_domain: is_public_scan && year.is_some_and(|y| y <= 1929),
+            confidence_score: if is_public_scan && ia_id.is_some() {
+                0.80
+            } else {
+                0.60
+            },
             alternate_links: Vec::new(),
         });
     }
